@@ -1,38 +1,56 @@
 <?php
-// Trang CRUD đơn giản dùng chung cho categories, growth_stages, symptoms.
+// Trang quản lý dùng chung cho chuyên mục, giai đoạn sinh trưởng và triệu chứng.
 // $cfg: table, title, active, slug (bool), fields [name => [label,type,options?,required?]], list [col => label],
-//       order, in_use_msg. Checkbox fields can persist their values through a configured relation table.
+//       order, in_use_msg. Giá trị ô chọn có thể được lưu qua bảng liên kết đã cấu hình.
 require_once __DIR__ . '/auth.php';
-function simple_crud(array $cfg) {
+function simple_crud(array $cfg)
+{
     require_login();
     $table = $cfg['table'];
-    if (!in_array($table, ['categories', 'growth_stages', 'symptoms'], true)) throw new InvalidArgumentException('table');
+    if (!in_array($table, ['categories', 'growth_stages', 'symptoms'], true)) {
+        throw new InvalidArgumentException('table');
+    }
     $fields = $cfg['fields'];
     $editId = (int)($_GET['edit'] ?? 0);
     $errors = [];
     $row = $editId ? q("SELECT * FROM $table WHERE id = ?", [$editId])->fetch() : null;
-    if ($editId && !$row) { flash('error', 'Không tìm thấy mục cần sửa.'); redirect($cfg['self']); }
+    if ($editId && !$row) {
+        flash('error', 'Không tìm thấy mục cần sửa.');
+        redirect($cfg['self']);
+    }
     $data = $row ?: array_fill_keys(array_keys($fields), '');
     foreach ($fields as $k => $f) {
         if (($f['type'] ?? '') === 'checkboxes') {
             $data[$k] = $row ? [] : ($f['default'] ?? []);
             if ($row && !empty($f['relation'])) {
                 $relation = $f['relation'];
-                $data[$k] = q("SELECT {$relation['value_column']} FROM {$relation['table']} WHERE {$relation['foreign_key']} = ?",
-                              [$editId])->fetchAll(PDO::FETCH_COLUMN);
-                if (!$data[$k] && isset($row[$k])) $data[$k] = [$row[$k]];
+                $data[$k] = q(
+                    "SELECT {$relation['value_column']} FROM {$relation['table']} WHERE {$relation['foreign_key']} = ?",
+                    [$editId]
+                )->fetchAll(PDO::FETCH_COLUMN);
+                if (!$data[$k] && isset($row[$k])) {
+                    $data[$k] = [$row[$k]];
+                }
             }
         }
     }
-    if (!$row && isset($fields['sort_order'])) $data['sort_order'] = 0;
-    if (!$row && isset($fields['body_part']) && ($fields['body_part']['type'] ?? '') !== 'checkboxes') $data['body_part'] = 'leaf';
+    if (!$row && isset($fields['sort_order'])) {
+        $data['sort_order'] = 0;
+    }
+    if (!$row && isset($fields['body_part']) && ($fields['body_part']['type'] ?? '') !== 'checkboxes') {
+        $data['body_part'] = 'leaf';
+    }
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         csrf_verify();
         $action = $_POST['action'] ?? 'save';
         if ($action === 'delete') {
-            try { q("DELETE FROM $table WHERE id = ?", [(int)$_POST['id']]); flash('success', 'Đã xóa.'); }
-            catch (PDOException $ex) { flash('error', $cfg['in_use_msg'] ?? 'Không xóa được vì đang được sử dụng.'); }
+            try {
+                q("DELETE FROM $table WHERE id = ?", [(int)$_POST['id']]);
+                flash('success', 'Đã xóa.');
+            } catch (PDOException $ex) {
+                flash('error', $cfg['in_use_msg'] ?? 'Không xóa được vì đang được sử dụng.');
+            }
             redirect($cfg['self']);
         }
         if ($action === 'delete_all') {
@@ -47,48 +65,67 @@ function simple_crud(array $cfg) {
         foreach ($fields as $k => $f) {
             if (($f['type'] ?? '') === 'checkboxes') {
                 $selected = $_POST[$k] ?? [];
-                if (!is_array($selected)) $selected = [];
+                if (!is_array($selected)) {
+                    $selected = [];
+                }
                 $selected = array_map('strval', $selected);
                 $invalid = array_diff($selected, array_keys($f['options']));
-                if ($invalid) $errors[] = $f['label'] . ' không hợp lệ.';
+                if ($invalid) {
+                    $errors[] = $f['label'] . ' không hợp lệ.';
+                }
                 $data[$k] = array_values(array_intersect(array_keys($f['options']), $selected));
             } else {
                 $data[$k] = trim($_POST[$k] ?? '');
             }
-            if (!empty($f['required']) && ($data[$k] === '' || $data[$k] === [])) $errors[] = $f['label'] . ' không được để trống.';
+            if (!empty($f['required']) && ($data[$k] === '' || $data[$k] === [])) {
+                $errors[] = $f['label'] . ' không được để trống.';
+            }
         }
         if (isset($fields['body_part']) && ($fields['body_part']['type'] ?? '') !== 'checkboxes'
-            && !isset($fields['body_part']['options'][$data['body_part']])) $errors[] = 'Bộ phận không hợp lệ.';
-        if (!empty($cfg['unique_name']) && !$errors && q("SELECT id FROM $table WHERE name = ? AND id <> ?", [$data['name'], $editId])->fetch()) $errors[] = 'Tên này đã tồn tại.';
+            && !isset($fields['body_part']['options'][$data['body_part']])) {
+            $errors[] = 'Bộ phận không hợp lệ.';
+        }
+        if (!empty($cfg['unique_name']) && !$errors && q("SELECT id FROM $table WHERE name = ? AND id <> ?", [$data['name'], $editId])->fetch()) {
+            $errors[] = 'Tên này đã tồn tại.';
+        }
         if (!$errors) {
             $vals = [];
             foreach ($fields as $k => $f) {
                 if (($f['type'] ?? '') === 'checkboxes') {
-                    if (isset($f['relation']) && $k === 'body_part') $vals[$k] = $data[$k][0];
+                    if (isset($f['relation']) && $k === 'body_part') {
+                        $vals[$k] = $data[$k][0];
+                    }
                     continue;
                 }
                 $vals[$k] = ($f['type'] ?? '') === 'number' ? (int)$data[$k] : ($data[$k] !== '' ? $data[$k] : null);
             }
-            if (!empty($cfg['slug'])) $vals['slug'] = unique_slug($table, slugify($data['name']), $editId);
+            if (!empty($cfg['slug'])) {
+                $vals['slug'] = unique_slug($table, slugify($data['name']), $editId);
+            }
             $pdo = db();
             $pdo->beginTransaction();
             try {
                 if ($row) {
-                    $set = implode(', ', array_map(fn($k) => "$k = ?", array_keys($vals)));
+                    $set = implode(', ', array_map(fn ($k) => "$k = ?", array_keys($vals)));
                     q("UPDATE $table SET $set WHERE id = ?", array_merge(array_values($vals), [$editId]));
                     $savedId = $editId;
                 } else {
-                    $cols = implode(', ', array_keys($vals)); $ph = implode(', ', array_fill(0, count($vals), '?'));
+                    $cols = implode(', ', array_keys($vals));
+                    $ph = implode(', ', array_fill(0, count($vals), '?'));
                     q("INSERT INTO $table ($cols) VALUES ($ph)", array_values($vals));
                     $savedId = (int)$pdo->lastInsertId();
                 }
                 foreach ($fields as $k => $f) {
-                    if (($f['type'] ?? '') !== 'checkboxes' || empty($f['relation'])) continue;
+                    if (($f['type'] ?? '') !== 'checkboxes' || empty($f['relation'])) {
+                        continue;
+                    }
                     $relation = $f['relation'];
                     q("DELETE FROM {$relation['table']} WHERE {$relation['foreign_key']} = ?", [$savedId]);
                     foreach ($data[$k] as $value) {
-                        q("INSERT INTO {$relation['table']} ({$relation['foreign_key']}, {$relation['value_column']}) VALUES (?,?)",
-                          [$savedId, $value]);
+                        q(
+                            "INSERT INTO {$relation['table']} ({$relation['foreign_key']}, {$relation['value_column']}) VALUES (?,?)",
+                            [$savedId, $value]
+                        );
                     }
                 }
                 $pdo->commit();
@@ -103,12 +140,17 @@ function simple_crud(array $cfg) {
     $rows = q("SELECT * FROM $table ORDER BY " . $cfg['order'])->fetchAll();
     $relationValues = [];
     foreach ($fields as $k => $f) {
-        if (($f['type'] ?? '') !== 'checkboxes' || empty($f['relation'])) continue;
+        if (($f['type'] ?? '') !== 'checkboxes' || empty($f['relation'])) {
+            continue;
+        }
         $relation = $f['relation'];
         $relations = q("SELECT {$relation['foreign_key']}, {$relation['value_column']} FROM {$relation['table']}")->fetchAll();
-        foreach ($relations as $item) $relationValues[$k][$item[$relation['foreign_key']]][] = $item[$relation['value_column']];
+        foreach ($relations as $item) {
+            $relationValues[$k][$item[$relation['foreign_key']]][] = $item[$relation['value_column']];
+        }
     }
-    $page_title = $cfg['title']; $active = $cfg['active'];
+    $page_title = $cfg['title'];
+    $active = $cfg['active'];
     require __DIR__ . '/admin_header.php';
     ?>
     <h1 class="h3 mb-3"><?= e($cfg['title']) ?></h1>
@@ -138,10 +180,12 @@ function simple_crud(array $cfg) {
         <?php if (!$rows): ?><tr><td colspan="<?= count($cfg['list']) + 1 ?>" class="text-center text-muted py-4">Chưa có dữ liệu.</td></tr><?php endif; ?>
         <?php foreach ($rows as $r): ?><tr>
           <?php foreach ($cfg['list'] as $col => $label): $v = $r[$col];
-            if (($fields[$col]['type'] ?? '') === 'checkboxes') {
-                $selected = $relationValues[$col][$r['id']] ?? [$v];
-                $v = implode(', ', array_map(fn($value) => $fields[$col]['options'][$value] ?? $value, $selected));
-            } elseif (isset($fields[$col]['options'][$v])) $v = $fields[$col]['options'][$v]; ?><td><?= e($v) ?></td><?php endforeach; ?>
+              if (($fields[$col]['type'] ?? '') === 'checkboxes') {
+                  $selected = $relationValues[$col][$r['id']] ?? [$v];
+                  $v = implode(', ', array_map(fn ($value) => $fields[$col]['options'][$value] ?? $value, $selected));
+              } elseif (isset($fields[$col]['options'][$v])) {
+                  $v = $fields[$col]['options'][$v];
+              } ?><td><?= e($v) ?></td><?php endforeach; ?>
           <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="<?= url($cfg['self'] . '?edit=' . (int)$r['id']) ?>">Sửa</a>
             <form method="post" class="d-inline" data-confirm="Xóa mục này?"><?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
               <button class="btn btn-sm btn-outline-danger">Xóa</button></form></td></tr>

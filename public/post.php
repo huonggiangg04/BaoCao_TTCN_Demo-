@@ -1,13 +1,45 @@
 <?php
 require_once __DIR__ . '/../includes/functions_public.php';
-$post = get_post_by_slug($_GET['slug'] ?? '');
-if (!$post) { http_response_code(404); $page_title = 'Không tìm thấy'; require __DIR__ . '/../includes/header.php';
-  echo '<div class="alert alert-warning">Bài viết không tồn tại hoặc chưa được đăng. <a href="' . e(url('public/posts.php')) . '">Về danh sách bài viết</a></div>';
-  require __DIR__ . '/../includes/footer.php'; exit; }
+require_once __DIR__ . '/../includes/auth.php';
+$postSlug = is_string($_GET['slug'] ?? null) ? $_GET['slug'] : '';
+$post = get_post_by_slug($postSlug);
+if (!$post) {
+    http_response_code(404);
+    $page_title = 'Không tìm thấy';
+    require __DIR__ . '/../includes/header.php';
+    echo '<div class="alert alert-warning">Bài viết không tồn tại hoặc chưa được đăng. <a href="' . e(url('public/posts.php')) . '">Về danh sách bài viết</a></div>';
+    require __DIR__ . '/../includes/footer.php';
+    exit;
+}
+$user = current_user();
+require_once __DIR__.'/../includes/garden_ui.php';
+if($user&&gp_ready())q('INSERT IGNORE INTO garden_read_posts(user_id,post_id) VALUES(?,?)',[$user['id'],$post['id']]);
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'comment') {
+    csrf_verify();
+    if (!$user) {
+        flash('info', 'Đăng nhập hoặc tạo tài khoản người trồng để bình luận.');
+        redirect('public/account.php?return=post&slug=' . rawurlencode($post['slug']));
+    }
+    $commentBody = is_string($_POST['comment_body'] ?? null) ? trim($_POST['comment_body']) : '';
+    if ($commentBody === '' || mb_strlen($commentBody, 'UTF-8') > 2000) {
+        flash('error', 'Bình luận cần có từ 1 đến 2.000 ký tự.');
+    } else {
+        q("INSERT INTO post_comments (post_id,user_id,body,status) VALUES (?,?,?,'approved')", [(int)$post['id'], (int)$user['id'], $commentBody]);
+        flash('success', 'Đã gửi bình luận. Bình luận đã được đăng.');
+    }
+    redirect('public/post.php?slug=' . rawurlencode($post['slug']) . '#comments');
+}
 count_view($post['id']);
 $images = get_post_images($post['id']);
 $related = get_related_posts($post);
-$page_title = $post['title']; $active = 'posts';
+$comments = q("SELECT pc.id,u.full_name,pc.body,pc.created_at
+               FROM post_comments pc
+               JOIN users u ON u.id=pc.user_id
+               WHERE pc.post_id=? AND pc.status='approved'
+               ORDER BY pc.created_at ASC,pc.id ASC", [(int)$post['id']])->fetchAll();
+$approvedCommentCount = (int)q("SELECT COUNT(*) FROM post_comments WHERE post_id=? AND status='approved'", [(int)$post['id']])->fetchColumn();
+$page_title = $post['title'];
+$active = 'posts';
 require __DIR__ . '/../includes/header.php';
 ?>
 <nav aria-label="breadcrumb"><ol class="breadcrumb small">
@@ -18,6 +50,7 @@ require __DIR__ . '/../includes/header.php';
 <div class="row"><div class="col-lg-8">
   <article>
     <h1 class="h2"><?= e($post['title']) ?></h1>
+    <?php if($user&&gp_ready()): $saved=(bool)q('SELECT 1 FROM garden_saved_posts WHERE user_id=? AND post_id=?',[$user['id'],$post['id']])->fetchColumn(); ?><?= gp_form('save_post') ?><?= gp_hidden('target_id',$post['id']).gp_hidden('enabled',$saved?'0':'1') ?><button class="btn btn-sm btn-outline-success mb-2"><?= $saved?'✓ Đã lưu · Bỏ lưu':'☆ Lưu bài viết' ?></button></form><?php endif; ?>
     <div class="text-muted small mb-3">
       <?= fmt_date($post['created_at']) ?><?= $post['author_name'] ? ' · ' . e($post['author_name']) : '' ?> · <?= (int)$post['views'] + 1 ?> lượt xem
       <?php if ($post['stage_name']): ?> · <span class="badge badge-stage"><?= e($post['stage_name']) ?></span><?php endif; ?>
@@ -35,6 +68,22 @@ require __DIR__ . '/../includes/header.php';
     <?php endif; ?>
     <?php if ($post['source']): ?><p class="small text-muted mt-4 border-top pt-3"><strong>Nguồn tham khảo:</strong> <?= e($post['source']) ?></p><?php endif; ?>
   </article>
+  <section class="post-comments" id="comments" aria-labelledby="comments-title">
+    <div class="post-comments__heading"><div><span class="eyebrow">TRAO ĐỔI VỀ BÀI VIẾT</span><h2 id="comments-title">Bình luận <span><?= $approvedCommentCount ?></span></h2></div></div>
+    <?php if ($user): ?>
+      <form method="post" class="post-comment-form"><?= csrf_field() ?><input type="hidden" name="action" value="comment">
+        <label class="form-label" for="comment-body">Viết bình luận</label>
+        <textarea class="form-control" id="comment-body" name="comment_body" rows="4" maxlength="2000" placeholder="Chia sẻ câu hỏi hoặc kinh nghiệm liên quan đến bài viết..." required></textarea>
+        <div class="post-comment-form__footer"><small>Bình luận sẽ hiển thị ngay sau khi gửi.</small><button class="btn-forest" type="submit">Gửi bình luận <b>→</b></button></div>
+      </form>
+    <?php else: ?>
+      <div class="post-comment-login"><p>Đăng nhập để tham gia trao đổi dưới bài viết.</p><a class="btn-forest" href="<?= url('public/account.php?return=post&slug=' . rawurlencode($post['slug'])) ?>">Đăng nhập / tạo tài khoản <b>→</b></a></div>
+    <?php endif; ?>
+    <div class="post-comment-list">
+      <?php if (!$comments): ?><p class="empty-state">Chưa có bình luận nào. Hãy bắt đầu cuộc trao đổi.</p><?php endif; ?>
+      <?php foreach ($comments as $comment): ?><article class="post-comment"><div class="post-comment__meta"><strong><?= e($comment['full_name']) ?></strong><time datetime="<?= e($comment['created_at']) ?>"><?= e(fmt_date($comment['created_at'])) ?></time></div><p><?= nl2br(e($comment['body'])) ?></p></article><?php endforeach; ?>
+    </div>
+  </section>
 </div>
 <aside class="col-lg-4 mt-4 mt-lg-0">
   <?php if ($related): ?>

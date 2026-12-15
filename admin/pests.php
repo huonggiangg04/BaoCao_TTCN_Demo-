@@ -6,14 +6,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delet
     $id = (int)$_POST['id'];
     $files = q("SELECT file_path FROM images WHERE pest_id = ?", [$id])->fetchAll(PDO::FETCH_COLUMN);
     q("DELETE FROM pests WHERE id = ?", [$id]);
-    foreach ($files as $f) delete_image_file($f);
+    foreach ($files as $f) {
+        delete_image_file($f);
+    }
     flash('success', 'Đã xóa sâu bệnh.');
     redirect('admin/pests.php');
 }
-$page_title = 'Sâu bệnh'; $active = 'pests';
+$page_title = 'Sâu bệnh';
+$active = 'pests';
 $qs = trim($_GET['q'] ?? '');
-$params = []; $w = '1=1';
-if ($qs !== '') { $w = 'p.name LIKE ?'; $params[] = like_escape($qs); }
+$params = [];
+$w = '1=1';
+if ($qs !== '') {
+    $w = 'p.name LIKE ?';
+    $params[] = like_escape($qs);
+}
 $rows = q("SELECT p.id, p.name, p.type, p.updated_at,
                   (SELECT COUNT(*) FROM pest_symptoms ps WHERE ps.pest_id = p.id) AS n_sym,
                   (SELECT COUNT(*) FROM images i WHERE i.pest_id = p.id) AS n_img
@@ -39,5 +46,8 @@ require __DIR__ . '/../includes/admin_header.php';
         <button class="btn btn-sm btn-outline-danger">Xóa</button></form></td></tr>
   <?php endforeach; ?></tbody></table></div>
 <?php
-function pest_type_label($t) { return $t === 'pest' ? 'Sâu hại' : 'Bệnh'; }
+function pest_type_label($t)
+{
+    return $t === 'pest' ? 'Sâu hại' : 'Bệnh';
+}
 require __DIR__ . '/../includes/admin_footer.php'; ?>

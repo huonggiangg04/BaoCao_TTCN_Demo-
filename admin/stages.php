@@ -1,4 +1,5 @@
 <?php
+
 require_once __DIR__ . '/../includes/simple_crud.php';
 simple_crud([
   'table' => 'growth_stages', 'title' => 'Giai đoạn sinh trưởng', 'active' => 'stages', 'slug' => true, 'self' => 'admin/stages.php',

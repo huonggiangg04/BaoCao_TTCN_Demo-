@@ -12,9 +12,57 @@
 
 // DOMContentLoaded = trình duyệt đã đọc xong HTML của trang. Chỉ lúc đó mới tìm được các phần tử bên dưới.
 document.addEventListener("DOMContentLoaded", function () {
+    // Cho phép gõ ngày dd/mm/yyyy hoặc yyyy-mm-dd, đồng thời giữ lịch bật lên.
+    document.querySelectorAll("[data-date-entry]").forEach(function (textInput) {
+        const picker = textInput.parentElement.querySelector("[data-date-picker]");
+        const form = textInput.form;
+        function parseDate(value) {
+            const text = value.trim();
+            let year, month, day, match;
+            if ((match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) {
+                year = Number(match[1]); month = Number(match[2]); day = Number(match[3]);
+            } else if ((match = text.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/))) {
+                day = Number(match[1]); month = Number(match[2]); year = Number(match[3]);
+            } else return null;
+            const date = new Date(Date.UTC(year, month - 1, day));
+            if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+            return {
+                iso: String(year).padStart(4, "0") + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0"),
+                display: String(day).padStart(2, "0") + "/" + String(month).padStart(2, "0") + "/" + String(year)
+            };
+        }
+        function validate() {
+            const parsed = parseDate(textInput.value);
+            let message = "";
+            if (textInput.value.trim() && !parsed) message = "Nhập ngày theo dạng ngày/tháng/năm, ví dụ 09/12/2026.";
+            else if (parsed && textInput.dataset.minDate && parsed.iso < textInput.dataset.minDate) message = "Ngày không được trước ngày gieo.";
+            else if (parsed && textInput.dataset.maxDate && parsed.iso > textInput.dataset.maxDate) message = "Ngày không được sau hôm nay.";
+            textInput.setCustomValidity(message);
+            if (parsed && picker) picker.value = parsed.iso;
+            return parsed && !message ? parsed : null;
+        }
+        textInput.addEventListener("input", validate);
+        textInput.addEventListener("blur", function () {
+            const parsed = validate();
+            if (parsed) textInput.value = parsed.display;
+        });
+        if (picker) picker.addEventListener("change", function () {
+            if (!picker.value) return;
+            const parsed = parseDate(picker.value);
+            textInput.value = parsed ? parsed.display : "";
+            validate();
+        });
+        if (form) form.addEventListener("submit", function (event) {
+            if (!validate()) {
+                event.preventDefault();
+                textInput.reportValidity();
+            }
+        });
+    });
+
     // ---------- 1. MENU ĐIỆN THOẠI ----------
     // Bấm nút ☰ thì thêm / bớt class "is-open" cho menu. CSS dựa vào class này để hiện hoặc ẩn menu
-    // (xem mục "3. HEADER" trong assets/css/style.css).
+    // (xem mục "3. ĐẦU TRANG" trong assets/css/style.css).
     const menuButton = document.querySelector(".site-header__toggle"); // nút ☰
     const menu = document.getElementById("site-menu"); // khung chứa menu
     if (menuButton && menu) {

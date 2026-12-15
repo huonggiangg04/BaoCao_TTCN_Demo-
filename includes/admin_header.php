@@ -1,14 +1,13 @@
 <?php
-// Header khu quản trị. Biến dùng: $page_title, $active
+// Phần đầu trang quản trị. Các biến sử dụng: $page_title, $active
 require_once __DIR__ . '/auth.php';
 require_login();
-$u = current_user();
+$u = current_admin();
 $active = $active ?? '';
 $menu = ['dash' => ['Tổng quan', 'admin/index.php'], 'posts' => ['Bài viết', 'admin/posts.php'],
          'pests' => ['Sâu bệnh', 'admin/pests.php'], 'symptoms' => ['Triệu chứng', 'admin/symptoms.php'],
          'categories' => ['Chuyên mục', 'admin/categories.php'], 'stages' => ['Giai đoạn', 'admin/stages.php'],
          'images' => ['Thư viện ảnh', 'admin/images.php']];
-if (is_admin()) $menu['users'] = ['Tài khoản', 'admin/users.php'];
 ?>
 <!DOCTYPE html>
 <html lang="vi">

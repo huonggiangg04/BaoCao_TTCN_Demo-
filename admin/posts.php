@@ -7,20 +7,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delet
     $files = q("SELECT file_path FROM images WHERE post_id = ?", [$id])->fetchAll(PDO::FETCH_COLUMN);
     $th = q("SELECT thumbnail FROM posts WHERE id = ?", [$id])->fetchColumn();
     q("DELETE FROM posts WHERE id = ?", [$id]);
-    foreach ($files as $f) delete_image_file($f);
+    foreach ($files as $f) {
+        delete_image_file($f);
+    }
     delete_image_file($th);
     flash('success', 'Đã xóa bài viết.');
     redirect('admin/posts.php');
 }
-$page_title = 'Bài viết'; $active = 'posts';
-$qs = trim($_GET['q'] ?? ''); $st = $_GET['status'] ?? '';
-$where = ['1=1']; $params = [];
-if ($qs !== '') { $where[] = 'p.title LIKE ?'; $params[] = like_escape($qs); }
-if (in_array($st, ['draft', 'published'], true)) { $where[] = 'p.status = ?'; $params[] = $st; }
-$perPage = 15; $page = max(1, (int)($_GET['page'] ?? 1));
+$page_title = 'Bài viết';
+$active = 'posts';
+$qs = trim($_GET['q'] ?? '');
+$st = $_GET['status'] ?? '';
+$where = ['1=1'];
+$params = [];
+if ($qs !== '') {
+    $where[] = 'p.title LIKE ?';
+    $params[] = like_escape($qs);
+}
+if (in_array($st, ['draft', 'published'], true)) {
+    $where[] = 'p.status = ?';
+    $params[] = $st;
+}
+$perPage = 15;
+$page = max(1, (int)($_GET['page'] ?? 1));
 $w = implode(' AND ', $where);
 $total = (int)q("SELECT COUNT(*) FROM posts p WHERE $w", $params)->fetchColumn();
-$pages = max(1, (int)ceil($total / $perPage)); $page = min($page, $pages);
+$pages = max(1, (int)ceil($total / $perPage));
+$page = min($page, $pages);
 $rows = q("SELECT p.id, p.title, p.status, p.views, p.updated_at, c.name AS cat, s.name AS stage
            FROM posts p JOIN categories c ON c.id = p.category_id LEFT JOIN growth_stages s ON s.id = p.growth_stage_id
            WHERE $w ORDER BY p.updated_at DESC, p.id DESC LIMIT $perPage OFFSET " . (($page - 1) * $perPage), $params)->fetchAll();

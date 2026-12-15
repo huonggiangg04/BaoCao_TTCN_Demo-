@@ -1,4 +1,5 @@
 <?php
+
 require_once __DIR__ . '/../includes/simple_crud.php';
 simple_crud([
   'table' => 'symptoms', 'title' => 'Triệu chứng', 'active' => 'symptoms', 'slug' => false, 'self' => 'admin/symptoms.php', 'unique_name' => true,

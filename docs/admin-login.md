@@ -1,4 +1,4 @@
-# Default administrator login
+# Thông tin đăng nhập quản trị mặc định
 
 The initial administrator account is fixed:
 

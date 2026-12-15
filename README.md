@@ -5,26 +5,28 @@ Website thông tin về canh tác cà chua, gồm trang người xem và trang q
 ## Cài đặt (XAMPP)
 1. Giải nén vào `C:\xampp\htdocs\tomato-guide` (đúng tên thư mục, nếu đổi tên thì sửa `base_url` trong `config/config.php`).
 2. Bật **Apache** và **MySQL** trong XAMPP Control Panel.
-3. Mở http://localhost/phpmyadmin → tab **Nhập (Import)** → chọn `database.sql` → Thực hiện.
-4. (Tùy chọn) Import tiếp `sample_data.sql` để có 5 bài viết và 5 sâu bệnh mẫu chạy thử.
-5. Sau khi import `database.sql`, đăng nhập quản trị bằng `admin` / `Tomato@123`. Với CSDL đã tồn tại, import lại `database.sql` một lần để đặt mật khẩu admin về mặc định. Xem `docs/admin-login.md`, rồi **xóa file `setup_admin.php`** sau cài đặt.
+3. Mở http://localhost/phpmyadmin → tab **Nhập (Import)** → chọn duy nhất `database.sql` → Thực hiện. File này tạo lược đồ, danh mục cần thiết, dữ liệu cà chua mẫu và các bảng cho tài khoản, lịch canh tác, bình luận, diễn đàn.
+4. Đăng nhập quản trị bằng `admin` / `Tomato@123`. Khi import vào CSDL đã có, script có thể bổ sung cấu trúc còn thiếu và đặt lại mật khẩu admin về mặc định. Xem `docs/admin-login.md`, rồi **xóa file `setup_admin.php`** sau cài đặt.
+5. Tạo tài khoản người trồng để thử lịch canh tác và diễn đàn. Muốn nạp 50 chủ đề mẫu cho mỗi chuyên mục, import lại `database.sql` sau khi tạo tài khoản người trồng hoạt động; phần này sẽ tự bỏ qua nếu chưa có tài khoản. Có thể đổi `@load_forum_sample_data` thành `0` trong file để bỏ qua dữ liệu diễn đàn mẫu.
 6. Xem website: http://localhost/tomato-guide/ — Quản trị: http://localhost/tomato-guide/admin/login.php
 
 Cần internet khi chạy vì Bootstrap tải từ CDN. Mật khẩu MySQL mặc định của XAMPP là rỗng; nếu khác, sửa `config/config.php`.
 
 ## Chức năng
-**Người xem:** trang chủ; danh sách bài viết có tìm kiếm, lọc theo chuyên mục và giai đoạn sinh trưởng, phân trang; trang chi tiết bài viết (ảnh, bài liên quan, đếm lượt xem); tra cứu sâu bệnh theo tên, loại và nhiều triệu chứng (xếp theo số triệu chứng khớp); tìm kiếm tổng hợp; lịch canh tác tự tính theo ngày gieo (JavaScript).
+**Người xem:** trang chủ; danh sách bài viết có tìm kiếm, lọc theo chuyên mục và giai đoạn sinh trưởng, phân trang; trang chi tiết bài viết (ảnh, bài liên quan, đếm lượt xem); xem và gửi bình luận sau khi đăng nhập; tra cứu sâu bệnh theo tên, loại và nhiều triệu chứng; tìm kiếm tổng hợp; diễn đàn cà chua có chuyên mục, tìm kiếm, chủ đề và trả lời.
 
-**Quản trị:** đăng nhập/đăng xuất, phân quyền admin/editor; tổng quan thống kê; CRUD bài viết (nháp/đăng, ảnh đại diện, nhiều ảnh), sâu bệnh (gắn triệu chứng, ảnh), triệu chứng, chuyên mục, giai đoạn sinh trưởng; thư viện ảnh; quản lý tài khoản (chỉ admin).
+**Quản trị:** quản trị viên đăng nhập/đăng xuất và quản lý tổng quan; thêm, xem, sửa, xóa bài viết (nháp/đăng, ảnh đại diện, nhiều ảnh), sâu bệnh (gắn triệu chứng, ảnh), triệu chứng, chuyên mục và giai đoạn sinh trưởng; quản lý thư viện ảnh. Người trồng có tài khoản và khu vườn cá nhân riêng.
+
+**Cá nhân hóa:** tài khoản người trồng; lịch nhiều vụ lưu trong MySQL; mỗi vụ lưu vùng và cách trồng riêng; đánh dấu công việc; theo dõi giai đoạn cây; lưu ngày thu hoạch và sản lượng để so sánh các vụ cùng giống và điều kiện; gợi ý bài viết và sâu bệnh theo giai đoạn; bảng hỏi triệu chứng nhiều bước; nhật ký dấu hiệu sâu bệnh. Thành viên đăng nhập có thể mở chủ đề và trả lời trực tiếp trên diễn đàn. Danh mục giống chỉ gồm Savior/VT3, CVR9, Cherry NT10, Beef và Trang Nông TN30/TN24. Các mốc chín thiếu dữ liệu riêng được gắn nhãn ước tính.
 
 ## Cấu trúc thư mục
 | Thư mục / file | Phụ trách | Nội dung |
 |---|---|---|
-| `database.sql`, `config/`, `includes/db.php`, nhánh `main` | Trung | CSDL (9 bảng), kết nối, cấu hình |
+| `database.sql`, `config/`, `includes/db.php` | Trung | CSDL tổng hợp, kết nối, cấu hình |
 | `admin/`, `includes/auth.php`, `includes/simple_crud.php`, `includes/admin_*.php`, `uploads/` | Dũng | Trang quản trị, đăng nhập, upload |
 | `public/` (trừ giao diện trang chủ), `includes/functions_public.php` | Quang Anh | Trang người xem, truy vấn, tìm kiếm |
-| `assets/`, `includes/header.php`, `includes/footer.php`, `public/calendar.php` | Vũ | CSS, JS, layout, lịch canh tác |
-| `docs/`, `sample_data.sql` | Giang | Báo cáo, test case, nội dung, ERD (`docs/erd.mmd`) |
+| `assets/`, `includes/header.php`, `includes/footer.php`, `public/calendar.php` | Vũ | CSS, JS, layout, khu vườn cá nhân |
+| `docs/` | Giang | Báo cáo, ERD (`docs/erd.mmd`) |
 | `includes/helpers.php` | Cả nhóm | Hàm dùng chung (CSRF, slug, upload, phân trang) |
 
 ## Cách nhập nội dung bài viết
@@ -42,5 +44,17 @@ Trong ô Nội dung: dòng bắt đầu bằng `## ` là tiêu đề mục; dòn
 - Không commit `config/config.php` và ảnh trong `uploads/`. Đẩy code lên GitHub cuối mỗi buổi làm.
 
 ## Lưu ý
-- `sample_data.sql` chỉ là nội dung khái quát để minh họa. Giang cần thay bằng tài liệu có nguồn rõ ràng trước khi nộp báo cáo.
+- Dữ liệu nội dung mẫu trong `database.sql` dùng để thử giao diện; cần đối chiếu với tài liệu có nguồn rõ ràng trước khi sử dụng làm nội dung chính thức.
 - Khi triển khai lên hosting: đổi `base_url`, `db_*` trong `config/config.php`, xóa `setup_admin.php`, đổi mật khẩu admin.
+
+## Yêu cầu môi trường
+- PHP 8.x, PDO MySQL và mbstring; MySQL/MariaDB tương thích với dự án.
+- Trình duyệt hiện đại có JavaScript.
+- Internet cho Bootstrap CDN và API thời tiết Open-Meteo. Ảnh nhật ký tối đa 2 MB; nếu tải ảnh lỗi, kiểm tra `upload_max_filesize`, `post_max_size`, `max_allowed_packet`, quyền ghi và dung lượng CSDL.
+
+## Kiểm thử đã thực hiện cho bản nâng cấp
+- `php -l` cho mã PHP; `node --check assets/js/garden-plus.js`.
+- `php tests/garden_logic_test.php`: 22 kiểm tra về ngày, ranh giới giai đoạn, mốc dự kiến, độ lệch và snapshot.
+- Đã render trang chủ, lịch (vụ đang trồng/lịch sử), hồ sơ, thông báo và ghi nhận nhanh với dữ liệu giả lập; Chromium kiểm tra ba chế độ lịch, chuyển tháng, mở giai đoạn và điều hướng điện thoại. Bootstrap CDN không được tải trong lần kiểm tra này.
+- Chưa kiểm thử tích hợp với MySQL thực tế, upload/ghi CSDL, API thời tiết trực tiếp hoặc toàn bộ quy trình admin do môi trường kiểm tra không có MySQL/PDO MySQL. Hãy kiểm tra trên XAMPP trước khi dùng dữ liệu quan trọng.
+

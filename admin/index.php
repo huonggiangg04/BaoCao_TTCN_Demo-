@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/admin_header.php';
-$page_title = 'Tổng quan'; $active = 'dash';
+$page_title = 'Tổng quan';
+$active = 'dash';
 $stats = [
   'Bài viết đã đăng' => q("SELECT COUNT(*) FROM posts WHERE status='published'")->fetchColumn(),
   'Bài nháp' => q("SELECT COUNT(*) FROM posts WHERE status='draft'")->fetchColumn(),

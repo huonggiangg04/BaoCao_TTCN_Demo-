@@ -3,12 +3,17 @@ require_once __DIR__ . '/../includes/auth.php';
 require_login();
 $id = (int)($_GET['id'] ?? 0);
 $post = $id ? q("SELECT * FROM posts WHERE id = ?", [$id])->fetch() : null;
-if ($id && !$post) { flash('error', 'Không tìm thấy bài viết.'); redirect('admin/posts.php'); }
+if ($id && !$post) {
+    flash('error', 'Không tìm thấy bài viết.');
+    redirect('admin/posts.php');
+}
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'upload_pasted_image') {
     header('Content-Type: application/json; charset=utf-8');
     csrf_verify();
     try {
-        if (empty($_FILES['image'])) throw new RuntimeException('Không nhận được ảnh cần tải lên.');
+        if (empty($_FILES['image'])) {
+            throw new RuntimeException('Không nhận được ảnh cần tải lên.');
+        }
         echo json_encode(['file' => save_uploaded_image($_FILES['image'])]);
     } catch (RuntimeException $ex) {
         http_response_code(422);
@@ -24,65 +29,121 @@ $data = $post ?: ['title' => '', 'slug' => '', 'category_id' => '', 'growth_stag
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
-    foreach (['title', 'slug', 'summary', 'content', 'source'] as $k) $data[$k] = trim($_POST[$k] ?? '');
+    foreach (['title', 'slug', 'summary', 'content', 'source'] as $k) {
+        $data[$k] = trim($_POST[$k] ?? '');
+    }
     $data['category_id'] = (int)($_POST['category_id'] ?? 0);
     $data['growth_stage_id'] = (int)($_POST['growth_stage_id'] ?? 0) ?: null;
     $data['status'] = ($_POST['status'] ?? '') === 'published' ? 'published' : 'draft';
-    if ($data['title'] === '') $errors[] = 'Tiêu đề không được để trống.';
-    if (mb_strlen($data['title']) > 200) $errors[] = 'Tiêu đề tối đa 200 ký tự.';
-    if ($data['content'] === '') $errors[] = 'Nội dung không được để trống.';
-    if (!q("SELECT id FROM categories WHERE id = ?", [$data['category_id']])->fetch()) $errors[] = 'Hãy chọn chuyên mục.';
-    if ($data['growth_stage_id'] && !q("SELECT id FROM growth_stages WHERE id = ?", [$data['growth_stage_id']])->fetch()) $data['growth_stage_id'] = null;
+    if ($data['title'] === '') {
+        $errors[] = 'Tiêu đề không được để trống.';
+    }
+    if (mb_strlen($data['title']) > 200) {
+        $errors[] = 'Tiêu đề tối đa 200 ký tự.';
+    }
+    if ($data['content'] === '') {
+        $errors[] = 'Nội dung không được để trống.';
+    }
+    if (!q("SELECT id FROM categories WHERE id = ?", [$data['category_id']])->fetch()) {
+        $errors[] = 'Hãy chọn chuyên mục.';
+    }
+    if ($data['growth_stage_id'] && !q("SELECT id FROM growth_stages WHERE id = ?", [$data['growth_stage_id']])->fetch()) {
+        $data['growth_stage_id'] = null;
+    }
 
     if (!$errors) {
         $slug = unique_slug('posts', slugify($data['slug'] !== '' ? $data['slug'] : $data['title']), $id);
-        $newThumb = null; $uploaded = [];
+        $newThumb = null;
+        $uploaded = [];
         try {
-            if (!empty($_FILES['thumbnail']['name']) && $_FILES['thumbnail']['error'] !== UPLOAD_ERR_NO_FILE) $newThumb = save_uploaded_image($_FILES['thumbnail']);
+            if (!empty($_FILES['thumbnail']['name']) && $_FILES['thumbnail']['error'] !== UPLOAD_ERR_NO_FILE) {
+                $newThumb = save_uploaded_image($_FILES['thumbnail']);
+            }
             foreach (normalize_files($_FILES['images'] ?? []) as $f) {
-                if ($f['error'] === UPLOAD_ERR_NO_FILE) continue;
+                if ($f['error'] === UPLOAD_ERR_NO_FILE) {
+                    continue;
+                }
                 $uploaded[] = save_uploaded_image($f);
             }
         } catch (RuntimeException $ex) {
             $errors[] = $ex->getMessage();
-            delete_image_file($newThumb); foreach ($uploaded as $u) delete_image_file($u);
+            delete_image_file($newThumb);
+            foreach ($uploaded as $u) {
+                delete_image_file($u);
+            }
         }
     }
     if (!$errors) {
-        $pdo = db(); $pdo->beginTransaction();
+        $pdo = db();
+        $pdo->beginTransaction();
         try {
             $oldThumb = $post['thumbnail'] ?? null;
             $thumb = $newThumb ?: $oldThumb;
-            if (!empty($_POST['remove_thumbnail']) && !$newThumb) $thumb = null;
+            if (!empty($_POST['remove_thumbnail']) && !$newThumb) {
+                $thumb = null;
+            }
             if ($post) {
-                q("UPDATE posts SET category_id=?, growth_stage_id=?, title=?, slug=?, summary=?, content=?, thumbnail=?, source=?, status=? WHERE id=?",
-                  [$data['category_id'], $data['growth_stage_id'], $data['title'], $slug, $data['summary'] ?: null, $data['content'], $thumb, $data['source'] ?: null, $data['status'], $id]);
+                q(
+                    "UPDATE posts SET category_id=?, growth_stage_id=?, title=?, slug=?, summary=?, content=?, thumbnail=?, source=?, status=? WHERE id=?",
+                    [$data['category_id'], $data['growth_stage_id'], $data['title'], $slug, $data['summary'] ?: null, $data['content'], $thumb, $data['source'] ?: null, $data['status'], $id]
+                );
             } else {
-                q("INSERT INTO posts (category_id, growth_stage_id, author_id, title, slug, summary, content, thumbnail, source, status) VALUES (?,?,?,?,?,?,?,?,?,?)",
-                  [$data['category_id'], $data['growth_stage_id'], current_user()['id'], $data['title'], $slug, $data['summary'] ?: null, $data['content'], $thumb, $data['source'] ?: null, $data['status']]);
+                q(
+                    "INSERT INTO posts (category_id, growth_stage_id, author_id, title, slug, summary, content, thumbnail, source, status) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                    [$data['category_id'], $data['growth_stage_id'], current_admin()['id'], $data['title'], $slug, $data['summary'] ?: null, $data['content'], $thumb, $data['source'] ?: null, $data['status']]
+                );
                 $id = (int)$pdo->lastInsertId();
             }
-            foreach ($uploaded as $u) q("INSERT INTO images (file_path, alt_text, post_id, uploaded_by) VALUES (?,?,?,?)", [$u, $data['title'], $id, current_user()['id']]);
+            foreach ($uploaded as $u) {
+                q("INSERT INTO images (file_path, alt_text, post_id, uploaded_by) VALUES (?,?,?,?)", [$u, $data['title'], $id, current_admin()['id']]);
+            }
+            if (preg_match_all('/\[\[image:([a-f0-9]{16}\.(?:jpg|png|gif|webp))\]\]/', $data['content'], $contentImageMatches)) {
+                foreach (array_unique($contentImageMatches[1]) as $contentImage) {
+                    if (!is_file(config()['upload_dir'] . $contentImage)) {
+                        continue;
+                    }
+                    $alreadyRegistered = q("SELECT id FROM images WHERE post_id=? AND file_path=?", [$id, $contentImage])->fetchColumn();
+                    if (!$alreadyRegistered) {
+                        q("INSERT INTO images (file_path, alt_text, post_id, uploaded_by) VALUES (?,?,?,?)", [$contentImage, $data['title'], $id, current_admin()['id']]);
+                    }
+                }
+            }
             $del = array_map('intval', (array)($_POST['delete_images'] ?? []));
             $toDelete = [];
             foreach ($del as $imgId) {
                 $fp = q("SELECT file_path FROM images WHERE id = ? AND post_id = ?", [$imgId, $id])->fetchColumn();
-                if ($fp) { q("DELETE FROM images WHERE id = ?", [$imgId]); $toDelete[] = $fp; }
+                if ($fp) {
+                    q("DELETE FROM images WHERE id = ?", [$imgId]);
+                    $marker = '[[image:' . $fp . ']]';
+                    if (strpos($data['content'], $marker) !== false) {
+                        $data['content'] = str_replace($marker, '', $data['content']);
+                        q("UPDATE posts SET content=? WHERE id=?", [$data['content'], $id]);
+                    }
+                    $toDelete[] = $fp;
+                }
             }
             $pdo->commit();
-            foreach ($toDelete as $fp) delete_image_file($fp);
-            if ($oldThumb && $oldThumb !== $thumb) delete_image_file($oldThumb);
+            foreach (array_unique($toDelete) as $fp) {
+                delete_image_file_if_unused($fp);
+            }
+            if ($oldThumb && $oldThumb !== $thumb) {
+                delete_image_file_if_unused($oldThumb);
+            }
             flash('success', $post ? 'Đã cập nhật bài viết.' : 'Đã thêm bài viết.');
             redirect('admin/post_edit.php?id=' . $id);
         } catch (Throwable $ex) {
             $pdo->rollBack();
-            delete_image_file($newThumb); foreach ($uploaded as $u) delete_image_file($u);
+            delete_image_file($newThumb);
+            foreach ($uploaded as $u) {
+                delete_image_file($u);
+            }
             $errors[] = 'Lỗi lưu dữ liệu: ' . $ex->getMessage();
         }
     }
 }
 $images = $id ? q("SELECT * FROM images WHERE post_id = ? ORDER BY id", [$id])->fetchAll() : [];
-$page_title = $post ? 'Sửa bài viết' : 'Thêm bài viết'; $active = 'posts';
+$page_title = $post ? 'Sửa bài viết' : 'Thêm bài viết';
+$active = 'posts';
 require __DIR__ . '/../includes/admin_header.php';
 ?>
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -133,6 +194,18 @@ require __DIR__ . '/../includes/admin_header.php';
       <input class="form-control" type="file" id="thumbnail" name="thumbnail" accept="image/*" data-preview="#thPrev">
       <div id="thPrev" class="mt-2"></div>
       <div class="form-text">JPG, PNG, GIF, WEBP, tối đa <?= round(config()['upload_max_bytes'] / 1048576, 1) ?> MB.</div>
+    </div></div>
+    <div class="card mb-3"><div class="card-body">
+      <label class="form-label fw-semibold" for="images">Ảnh trong bài viết</label>
+      <input class="form-control" type="file" id="images" name="images[]" accept="image/*" multiple data-preview="#imagesPrev">
+      <div id="imagesPrev" class="mt-2"></div>
+      <div class="form-text">Có thể chọn nhiều ảnh. Ảnh sẽ xuất hiện trong bài viết và thư viện quản trị sau khi lưu.</div>
+      <?php if ($images): ?><div class="row g-2 mt-2">
+        <?php foreach ($images as $image): ?><div class="col-6"><div class="border rounded p-2 h-100">
+          <img class="img-fluid rounded mb-2" style="width:100%;height:110px;object-fit:cover" src="<?= e(upload_url($image['file_path'])) ?>" alt="">
+          <div class="form-check"><input class="form-check-input" type="checkbox" name="delete_images[]" value="<?= (int)$image['id'] ?>" id="delete-image-<?= (int)$image['id'] ?>"><label class="form-check-label small" for="delete-image-<?= (int)$image['id'] ?>">Xóa ảnh</label></div>
+        </div></div><?php endforeach; ?>
+      </div><?php endif; ?>
     </div></div>
     
   </div>

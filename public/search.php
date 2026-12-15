@@ -19,7 +19,9 @@ require __DIR__ . '/../includes/header.php';
 <?php else: ?>
   <div class="d-flex align-items-center justify-content-between mb-2"><h2 class="h5 mb-0">Bài hướng dẫn</h2><span class="small text-muted"><?= count($posts) ?> kết quả gần nhất</span></div>
   <?php if (!$posts): ?><p class="text-muted">Không có bài viết phù hợp.</p><?php endif; ?>
-  <div class="row g-4 mb-4"><?php foreach ($posts as $p) include __DIR__ . '/_card.php'; ?></div>
+  <div class="row g-4 mb-4"><?php foreach ($posts as $p) {
+      include __DIR__ . '/_card.php';
+  } ?></div>
   <div class="d-flex align-items-center justify-content-between mt-4 mb-2"><h2 class="h5 mb-0">Sâu bệnh và dấu hiệu</h2><span class="small text-muted"><?= count($pests) ?> hồ sơ</span></div>
   <?php if (!$pests): ?><p class="text-muted">Không có sâu bệnh phù hợp.</p><?php endif; ?>
   <div class="list-group mb-4">

@@ -10,6 +10,7 @@
  CSS của trang: mục "9. TRANG LỊCH CANH TÁC" trong assets/css/style.css
 */
 
+// Đồng bộ ô nhập ngày với nút mở lịch trên trang lịch canh tác.
 (function () {
     "use strict";
 /*

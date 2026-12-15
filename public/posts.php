@@ -1,12 +1,17 @@
 <?php
 require_once __DIR__ . '/../includes/functions_public.php';
-$page_title = 'Bài viết'; $active = 'posts';
+$page_title = 'Bài viết';
+$active = 'posts';
 $f = ['q' => trim($_GET['q'] ?? ''), 'category' => (int)($_GET['category'] ?? 0), 'stage' => (int)($_GET['stage'] ?? 0)];
 $page = max(1, (int)($_GET['page'] ?? 1));
 [$posts, $total] = get_posts($f, $page);
 $pages = max(1, (int)ceil($total / POSTS_PER_PAGE));
-if ($page > $pages) { $page = $pages; [$posts, $total] = get_posts($f, $page); }
-$cats = get_categories(); $stages = get_stages();
+if ($page > $pages) {
+    $page = $pages;
+    [$posts, $total] = get_posts($f, $page);
+}
+$cats = get_categories();
+$stages = get_stages();
 require __DIR__ . '/../includes/header.php';
 ?>
 <h1 class="h3 mb-3">Bài viết hướng dẫn</h1>
@@ -29,6 +34,8 @@ require __DIR__ . '/../includes/header.php';
 <p class="text-muted small"><?= $total ?> bài viết<?= ($f['q'] || $f['category'] || $f['stage']) ? ' phù hợp' : '' ?>.
   <?php if ($f['q'] || $f['category'] || $f['stage']): ?><a href="<?= url('public/posts.php') ?>">Xóa bộ lọc</a><?php endif; ?></p>
 <?php if (!$posts): ?><div class="alert alert-light border">Không tìm thấy bài viết nào.</div><?php endif; ?>
-<div class="row g-4 mb-4"><?php foreach ($posts as $p) include __DIR__ . '/_card.php'; ?></div>
+<div class="row g-4 mb-4"><?php foreach ($posts as $p) {
+    include __DIR__ . '/_card.php';
+} ?></div>
 <?= render_pagination($page, $pages, ['q' => $f['q'], 'category' => $f['category'] ?: '', 'stage' => $f['stage'] ?: '']) ?>
 <?php require __DIR__ . '/../includes/footer.php'; ?>

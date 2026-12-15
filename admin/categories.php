@@ -1,4 +1,5 @@
 <?php
+
 require_once __DIR__ . '/../includes/simple_crud.php';
 simple_crud([
   'table' => 'categories', 'title' => 'Chuyên mục', 'active' => 'categories', 'slug' => true, 'self' => 'admin/categories.php',

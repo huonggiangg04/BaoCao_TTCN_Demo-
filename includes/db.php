@@ -1,11 +1,18 @@
 <?php
+
+date_default_timezone_set('Asia/Ho_Chi_Minh');
+
 // Kết nối CSDL bằng PDO + hàm tiện ích dùng chung. Dùng: db()->prepare(...)
-function config() {
+function config()
+{
     static $cfg = null;
-    if ($cfg === null) $cfg = require __DIR__ . '/../config/config.php';
+    if ($cfg === null) {
+        $cfg = require __DIR__ . '/../config/config.php';
+    }
     return $cfg;
 }
-function db() {
+function db()
+{
     static $pdo = null;
     if ($pdo === null) {
         $c = config();
@@ -19,7 +26,8 @@ function db() {
     return $pdo;
 }
 // Chạy câu lệnh có tham số, trả về PDOStatement
-function q($sql, $params = []) {
+function q($sql, $params = [])
+{
     $st = db()->prepare($sql);
     $st->execute($params);
     return $st;
