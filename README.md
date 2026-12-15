@@ -20,14 +20,16 @@ Cần internet khi chạy vì Bootstrap tải từ CDN. Mật khẩu MySQL mặc
 **Cá nhân hóa:** tài khoản người trồng; lịch nhiều vụ lưu trong MySQL; mỗi vụ lưu vùng và cách trồng riêng; đánh dấu công việc; theo dõi giai đoạn cây; lưu ngày thu hoạch và sản lượng để so sánh các vụ cùng giống và điều kiện; gợi ý bài viết và sâu bệnh theo giai đoạn; bảng hỏi triệu chứng nhiều bước; nhật ký dấu hiệu sâu bệnh. Thành viên đăng nhập có thể mở chủ đề và trả lời trực tiếp trên diễn đàn. Danh mục giống chỉ gồm Savior/VT3, CVR9, Cherry NT10, Beef và Trang Nông TN30/TN24. Các mốc chín thiếu dữ liệu riêng được gắn nhãn ước tính.
 
 ## Cấu trúc thư mục
-| Thư mục / file | Phụ trách | Nội dung |
+| Mảng / thư mục chính | Phụ trách | Phạm vi công việc |
 |---|---|---|
-| `database.sql`, `config/`, `includes/db.php` | Trung | CSDL tổng hợp, kết nối, cấu hình |
-| `admin/`, `includes/auth.php`, `includes/simple_crud.php`, `includes/admin_*.php`, `uploads/` | Dũng | Trang quản trị, đăng nhập, upload |
-| `public/` (trừ giao diện trang chủ), `includes/functions_public.php` | Quang Anh | Trang người xem, truy vấn, tìm kiếm |
-| `assets/`, `includes/header.php`, `includes/footer.php`, `public/calendar.php` | Vũ | CSS, JS, layout, khu vườn cá nhân |
-| `docs/` | Giang | Báo cáo, ERD (`docs/erd.mmd`) |
-| `includes/helpers.php` | Cả nhóm | Hàm dùng chung (CSRF, slug, upload, phân trang) |
+| `database.sql`, `config/`, `includes/db.php` | Trung | Lược đồ, dữ liệu khởi tạo, cấu hình và kết nối CSDL |
+| `admin/`, `setup_admin.php`, `includes/auth.php`, `includes/admin_*.php`, `includes/simple_crud.php`, `uploads/.htaccess` | Dũng | Đăng nhập và phân quyền; CRUD quản trị; luồng upload và bảo vệ tệp |
+| `public/posts.php`, `public/post.php`, `public/pests.php`, `public/pest.php`, `public/search.php`, `public/_card.php`, `includes/functions_public.php`, `assets/js/diagnosis.js` | Quang Anh | Cẩm nang, tra cứu sâu bệnh, tìm kiếm và truy vấn nội dung công khai |
+| `public/community*.php`, `public/account.php`, `public/register.php`, `includes/account_helpers.php`, `docs/`, `sample_data.sql` | Giang | Tài khoản và diễn đàn; báo cáo, ERD và tài liệu hướng dẫn |
+| `public/index.php`, `public/calendar.php`, `public/garden*.php`, `public/quick_record.php`, `public/notifications.php`, `includes/garden_*.php`, `assets/css/`, `assets/img/`, `assets/js/app.js`, `assets/js/calendar.js`, `assets/js/garden-plus.js`, `includes/header.php`, `includes/footer.php`, `tests/` | Vũ | Giao diện chung; trang chủ sau đăng nhập, lịch, các chức năng khu vườn cá nhân và kiểm tra logic lịch |
+| `includes/helpers.php` | Dũng (đầu mối), cả nhóm phối hợp | Hàm dùng chung về CSRF, escape, slug, upload và phân trang; báo các nhóm liên quan trước khi đổi chữ ký hoặc hành vi |
+
+Mỗi người chủ động cập nhật các tệp thuộc mảng mình phụ trách. Thay đổi cấu trúc hoặc dữ liệu CSDL cần phối hợp với Trung; thay đổi hàm dùng chung cần báo các mảng đang sử dụng.
 
 ## Cách nhập nội dung bài viết
 Trong ô Nội dung: dòng bắt đầu bằng `## ` là tiêu đề mục; dòng bắt đầu bằng `- ` là gạch đầu dòng; để trống một dòng để xuống đoạn mới. Nội dung luôn được escape, không chèn được HTML hay script.
@@ -40,7 +42,7 @@ Trong ô Nội dung: dòng bắt đầu bằng `## ` là tiêu đề mục; dòn
 
 ## Quy ước làm việc nhóm
 - Tên bảng, cột: tiếng Anh, `snake_case`. Chỉ Trung được đổi cấu trúc bảng; cần thêm cột thì báo Trung.
-- Mỗi người một nhánh: `dung-admin`, `quanganh-public`, `vu-ui`. Chỉ Trung gộp vào `main`.
+- Mỗi người một nhánh: `trung-data`, `dung-admin`, `quanganh-public`, `giang-community`, `vu-garden-ui`. Chỉ Trung gộp vào `main`.
 - Không commit `config/config.php` và ảnh trong `uploads/`. Đẩy code lên GitHub cuối mỗi buổi làm.
 
 ## Lưu ý
