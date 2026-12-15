@@ -3,61 +3,15 @@ require_once __DIR__ . '/../includes/functions_public.php';
 require_once __DIR__ . '/../includes/auth.php';
 $page_title = 'Trang chủ';
 $active = 'home';
+$homeUser = current_user();
+if ($homeUser) { require __DIR__ . '/../includes/header.php'; require __DIR__ . '/../includes/garden_dashboard.php'; require __DIR__ . '/../includes/footer.php'; exit; }
 [$latest] = get_posts([], 1, 3);
 $cats = get_categories();
 $stages = get_stages();
-$homeUser = current_user();
 $homeCurrentPlan = null;
 $homeCurrentStageIndex = null;
 $homeCompletedTaskCount = 0;
 $homeTaskCount = 10;
-if ($homeUser) {
-    // Lấy vụ đang canh tác mới nhất để hiển thị tiến độ cá nhân trên trang chủ.
-    $homeCurrentPlan = q(
-        "SELECT gp.*, v.harvest_min_days_after_transplant
-         FROM garden_plans gp
-         JOIN tomato_varieties v ON v.id = gp.variety_id
-         WHERE gp.user_id = ? AND gp.status = 'active'
-         ORDER BY gp.created_at DESC, gp.id DESC
-         LIMIT 1",
-        [(int)$homeUser['id']]
-    )->fetch() ?: null;
-
-    if ($homeCurrentPlan) {
-        $daysSinceSowing = max(
-            0,
-            (int)(new DateTimeImmutable($homeCurrentPlan['sow_date']))
-                ->diff(new DateTimeImmutable(date('Y-m-d')))
-                ->format('%r%a')
-        );
-        $harvestStartDay = 25 + (int)$homeCurrentPlan['harvest_min_days_after_transplant'];
-
-        // Các giai đoạn trên thanh tiến độ tương ứng với cách ước tính ở lịch canh tác.
-        if ($homeCurrentPlan['stage_override'] === 'harvest' || (!$homeCurrentPlan['stage_override'] && $daysSinceSowing >= $harvestStartDay)) {
-            $homeCurrentStageIndex = 5;
-        } elseif (in_array($homeCurrentPlan['stage_override'], ['flowering', 'fruiting'], true) || (!$homeCurrentPlan['stage_override'] && $daysSinceSowing >= 48)) {
-            $homeCurrentStageIndex = 4;
-        } elseif ($homeCurrentPlan['stage_override'] === 'vegetative') {
-            $homeCurrentStageIndex = $daysSinceSowing < 38 ? 2 : 3;
-        } elseif ($homeCurrentPlan['stage_override'] === 'nursery' || $daysSinceSowing < 25) {
-            $homeCurrentStageIndex = 1;
-        } elseif ($daysSinceSowing < 38) {
-            $homeCurrentStageIndex = 2;
-        } else {
-            $homeCurrentStageIndex = 3;
-        }
-
-        $completedTaskKeys = q(
-            'SELECT task_key FROM garden_plan_tasks WHERE plan_id = ?',
-            [(int)$homeCurrentPlan['id']]
-        )->fetchAll(PDO::FETCH_COLUMN);
-        $homeTaskKeys = [
-            'sow', 'germination', 'true-leaves', 'harden', 'transplant',
-            'support', 'flowering', 'fruit-set', 'first-harvest', 'harvest-review',
-        ];
-        $homeCompletedTaskCount = count(array_intersect($completedTaskKeys, $homeTaskKeys));
-    }
-}
 $pests = q("SELECT name, slug, type FROM pests ORDER BY created_at DESC LIMIT 4")->fetchAll();
 $symptoms = get_symptoms();
 $stats = [

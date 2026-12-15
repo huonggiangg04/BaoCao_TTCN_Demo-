@@ -46,3 +46,15 @@ Trong ô Nội dung: dòng bắt đầu bằng `## ` là tiêu đề mục; dòn
 ## Lưu ý
 - Dữ liệu nội dung mẫu trong `database.sql` dùng để thử giao diện; cần đối chiếu với tài liệu có nguồn rõ ràng trước khi sử dụng làm nội dung chính thức.
 - Khi triển khai lên hosting: đổi `base_url`, `db_*` trong `config/config.php`, xóa `setup_admin.php`, đổi mật khẩu admin.
+
+## Yêu cầu môi trường
+- PHP 8.x, PDO MySQL và mbstring; MySQL/MariaDB tương thích với dự án.
+- Trình duyệt hiện đại có JavaScript.
+- Internet cho Bootstrap CDN và API thời tiết Open-Meteo. Ảnh nhật ký tối đa 2 MB; nếu tải ảnh lỗi, kiểm tra `upload_max_filesize`, `post_max_size`, `max_allowed_packet`, quyền ghi và dung lượng CSDL.
+
+## Kiểm thử đã thực hiện cho bản nâng cấp
+- `php -l` cho mã PHP; `node --check assets/js/garden-plus.js`.
+- `php tests/garden_logic_test.php`: 22 kiểm tra về ngày, ranh giới giai đoạn, mốc dự kiến, độ lệch và snapshot.
+- Đã render trang chủ, lịch (vụ đang trồng/lịch sử), hồ sơ, thông báo và ghi nhận nhanh với dữ liệu giả lập; Chromium kiểm tra ba chế độ lịch, chuyển tháng, mở giai đoạn và điều hướng điện thoại. Bootstrap CDN không được tải trong lần kiểm tra này.
+- Chưa kiểm thử tích hợp với MySQL thực tế, upload/ghi CSDL, API thời tiết trực tiếp hoặc toàn bộ quy trình admin do môi trường kiểm tra không có MySQL/PDO MySQL. Hãy kiểm tra trên XAMPP trước khi dùng dữ liệu quan trọng.
+

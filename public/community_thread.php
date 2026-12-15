@@ -37,6 +37,7 @@ function forum_thread_body_html($body, $imagePath, $title)
     return $html;
 }
 $user = current_user();
+require_once __DIR__.'/../includes/garden_ui.php';
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete_thread') {
     csrf_verify();
@@ -112,7 +113,7 @@ require __DIR__ . '/../includes/header.php';
   <main class="forum-detail-main">
     <article class="forum-post forum-original-post">
       <div class="forum-post__author"><a class="forum-thread-avatar forum-profile-avatar" href="<?= e(url('public/community_profile.php?id=' . (int)$thread['author_id'])) ?>" aria-label="Xem hồ sơ của <?= e($thread['author_name']) ?>"><?= e(mb_strtoupper(mb_substr($thread['author_name'], 0, 1, 'UTF-8'), 'UTF-8')) ?></a><strong><a class="forum-profile-link" href="<?= e(url('public/community_profile.php?id=' . (int)$thread['author_id'])) ?>"><?= e($thread['author_name']) ?></a></strong><small>Chủ đề</small></div>
-      <div class="forum-post__content"><div class="forum-thread-meta"><span class="forum-category-tag"><?= e($thread['category_name']) ?></span><time><?= e(fmt_date($thread['created_at'])) ?></time></div><h1><?= e($thread['title']) ?></h1><div class="forum-post__body"><?= forum_thread_body_html($thread['body'], $thread['image_path'] ?? null, $thread['title']) ?></div><div class="forum-post__stats"><?= (int)$thread['view_count'] ?> lượt xem · <?= count($replies) ?> trả lời</div></div>
+      <div class="forum-post__content"><div class="forum-thread-meta"><span class="forum-category-tag"><?= e($thread['category_name']) ?></span><time><?= e(fmt_date($thread['created_at'])) ?></time></div><h1><?= e($thread['title']) ?></h1><?php if($user&&gp_ready()): $following=(bool)q('SELECT 1 FROM garden_forum_follows WHERE user_id=? AND thread_id=?',[$user['id'],$threadId])->fetchColumn(); ?><?= gp_form('follow_thread') ?><?= gp_hidden('target_id',$threadId).gp_hidden('enabled',$following?'0':'1') ?><button class="btn btn-sm btn-outline-success my-2"><?= $following?'✓ Đang theo dõi · Bỏ theo dõi':'Theo dõi chủ đề' ?></button></form><?php endif; ?><div class="forum-post__body"><?= forum_thread_body_html($thread['body'], $thread['image_path'] ?? null, $thread['title']) ?></div><div class="forum-post__stats"><?= (int)$thread['view_count'] ?> lượt xem · <?= count($replies) ?> trả lời</div></div>
     </article>
     <?php if ($user && (int)$user['id'] === (int)$thread['author_id']): ?><form method="post" class="forum-owner-actions" data-confirm="Xóa chủ đề này? Toàn bộ câu trả lời trong chủ đề cũng sẽ bị xóa. Thao tác này không thể hoàn tác."><?= csrf_field() ?><input type="hidden" name="action" value="delete_thread"><input type="hidden" name="thread_id" value="<?= (int)$thread['id'] ?>"><button class="btn btn-sm btn-outline-danger" type="submit">Xóa chủ đề</button></form><?php endif; ?>
 
@@ -122,7 +123,7 @@ require __DIR__ . '/../includes/header.php';
       <?php foreach ($replies as $reply): ?>
         <article class="forum-post forum-reply-post" id="reply-<?= (int)$reply['id'] ?>">
           <div class="forum-post__author"><a class="forum-thread-avatar forum-profile-avatar" href="<?= e(url('public/community_profile.php?id=' . (int)$reply['author_id'])) ?>" aria-label="Xem hồ sơ của <?= e($reply['author_name']) ?>"><?= e(mb_strtoupper(mb_substr($reply['author_name'], 0, 1, 'UTF-8'), 'UTF-8')) ?></a><strong><a class="forum-profile-link" href="<?= e(url('public/community_profile.php?id=' . (int)$reply['author_id'])) ?>"><?= e($reply['author_name']) ?></a></strong><small>Thành viên</small></div>
-          <div class="forum-post__content"><div class="forum-thread-meta"><time><?= e(fmt_date($reply['created_at'])) ?></time></div><div class="forum-post__body"><?= nl2br(e($reply['body'])) ?></div></div>
+          <div class="forum-post__content"><div class="forum-thread-meta"><time><?= e(fmt_date($reply['created_at'])) ?></time></div><div class="forum-post__body"><?= nl2br(e($reply['body'])) ?></div><?php if(gp_ready()): $votes=(int)q('SELECT COUNT(*) FROM garden_reply_votes WHERE reply_id=?',[$reply['id']])->fetchColumn();if($user&&(int)$user['id']!==(int)$reply['author_id']): $voted=(bool)q('SELECT 1 FROM garden_reply_votes WHERE user_id=? AND reply_id=?',[$user['id'],$reply['id']])->fetchColumn(); ?><?= gp_form('vote_reply') ?><?= gp_hidden('target_id',$reply['id']).gp_hidden('enabled',$voted?'0':'1') ?><button class="btn btn-sm btn-outline-success mt-2"><?= $voted?'✓ Đã đánh dấu':'Hữu ích' ?> · <?= $votes ?></button></form><?php else: ?><small><?= $votes ?> lượt hữu ích</small><?php endif;endif; ?></div>
         </article>
         <?php if ($user && (int)$user['id'] === (int)$reply['author_id']): ?><form method="post" class="forum-reply-owner-actions" data-confirm="Xóa câu trả lời này? Thao tác này không thể hoàn tác."><?= csrf_field() ?><input type="hidden" name="action" value="delete_reply"><input type="hidden" name="reply_id" value="<?= (int)$reply['id'] ?>"><button class="btn btn-sm btn-outline-danger" type="submit">Xóa câu trả lời</button></form><?php endif; ?>
       <?php endforeach; ?>

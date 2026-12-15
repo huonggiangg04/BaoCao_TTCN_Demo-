@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/functions_public.php';
+require_once __DIR__ . '/../includes/garden_ui.php';
 
 $page_title = 'Tra cứu sâu bệnh';
 $active = 'pests';
@@ -80,6 +81,7 @@ require __DIR__ . '/../includes/header.php';
     <?php endif; ?>
     <p class="pest-results__count"><strong><?= count($pests) ?></strong> hồ sơ phù hợp<?= $matchedSymptomCount ? ' · đối chiếu '.$matchedSymptomCount.' triệu chứng' : '' ?></p>
     <?php if (!$pests): ?><p class="pest-empty">Chưa tìm thấy hồ sơ phù hợp với các triệu chứng đã chọn. Hãy điều chỉnh dấu hiệu hoặc nhờ cán bộ khuyến nông kiểm tra cây.</p><?php endif; ?>
+    <?php if($selectedSymptoms)gp_diagnosis_form(null,'Triệu chứng đã chọn: '.implode(', ',array_column($selectedSymptoms,'name')).'. '); ?>
     <div class="pest-grid">
       <?php foreach ($pests as $pest): ?>
         <a class="pest-card" href="<?= url('public/pest.php?slug='.rawurlencode($pest['slug'])) ?>">

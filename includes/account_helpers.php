@@ -21,5 +21,5 @@ function account_after_login_target()
             return 'public/post.php?slug=' . rawurlencode($post['slug']);
         }
     }
-    return 'public/calendar.php';
+    return 'public/index.php';
 }

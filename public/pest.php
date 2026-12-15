@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/functions_public.php';
+require_once __DIR__ . '/../includes/garden_ui.php';
 $pest = get_pest_by_slug($_GET['slug'] ?? '');
 if (!$pest) {
     http_response_code(404);
@@ -40,5 +41,6 @@ require __DIR__ . '/../includes/header.php';
   </div>
   <?php if ($pest['source']): ?><p class="small text-muted mt-4 border-top pt-3"><strong>Nguồn tham khảo:</strong> <?= e($pest['source']) ?></p><?php endif; ?>
   <div class="alert alert-warning small mt-3">Khi cần dùng thuốc bảo vệ thực vật, hãy làm theo hướng dẫn trên nhãn và tư vấn của cán bộ khuyến nông hoặc bảo vệ thực vật địa phương.</div>
+<?php gp_diagnosis_form($pest,'Hồ sơ nghi ngờ: '.$pest['name'].'. Dấu hiệu thực tế: '); ?>
 </div></div>
 <?php require __DIR__ . '/../includes/footer.php'; ?>

@@ -10,7 +10,7 @@ $postedUsername = is_string($_POST['username'] ?? null) ? $_POST['username'] : '
 $postedFullName = is_string($_POST['full_name'] ?? null) ? $_POST['full_name'] : '';
 $postedEmail = is_string($_POST['email'] ?? null) ? $_POST['email'] : '';
 $returnTypeValue = $_POST['return'] ?? $_GET['return'] ?? '';
-$returnType = is_string($returnTypeValue) && in_array($returnTypeValue, ['post','community','community_new'], true) ? $returnTypeValue : '';
+$returnType = is_string($returnTypeValue) && in_array($returnTypeValue, ['post','community','community_new','calendar'], true) ? $returnTypeValue : '';
 $returnSlugValue = $_POST['return_slug'] ?? $_GET['slug'] ?? '';
 $returnSlug = is_string($returnSlugValue) ? $returnSlugValue : '';
 

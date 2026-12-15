@@ -13,6 +13,8 @@
 require_once __DIR__ . '/auth.php';
 $siteUser = current_user();
 $siteAdmin = current_admin();
+require_once __DIR__.'/garden_plus.php';
+$gpUnread = $siteUser && gp_ready() ? count(array_filter(gp_notices($siteUser['id']),fn($n)=>!$n['read'])) : 0;
 
 // Dấu ?? nghĩa là "nếu biến chưa được đặt thì dùng giá trị phía sau"
 $active = $active ?? '';
@@ -43,13 +45,14 @@ $menu = [
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="<?= url('assets/css/style.css?v=' . (int) filemtime(__DIR__ . '/../assets/css/style.css')) ?>">
 
+    <link rel="stylesheet" href="<?= e(url('assets/css/garden-plus.css?v='.filemtime(__DIR__.'/../assets/css/garden-plus.css'))) ?>">
     <!-- Báo cho CSS biết trình duyệt có chạy JavaScript (nếu có, menu điện thoại mới được ẩn lúc đầu) -->
     <script>
         document.documentElement.classList.add('js');
     </script>
 </head>
 
-<body>
+<body class="<?= $siteUser?'gp-has-mobile-nav':'' ?>">
 
     <header class="site-header">
         <!-- "container" là khung giữa của Bootstrap, giúp phần đầu trang thẳng hàng với nội dung -->
@@ -87,12 +90,15 @@ $menu = [
                         placeholder="Tìm bài viết, sâu bệnh…" value="<?= e($_GET['q'] ?? '') ?>">
                     <button class="site-search__button" type="submit">Tìm</button>
                 </form>
-                <?php if (!$siteAdmin): ?>
-                    <a class="header-account-link" href="<?= url('public/account.php') ?>"><?= $siteUser ? 'Tài khoản' : 'Đăng nhập' ?></a>
-                <?php endif; ?>
-                <?php if ($siteAdmin): ?>
-                    <a class="header-account-link" href="<?= url('admin/index.php') ?>">Quản trị</a>
-                <?php endif; ?>
+                <div class="site-header__actions">
+                    <?php if (!$siteAdmin): ?>
+                        <a class="header-account-link" href="<?= url('public/account.php') ?>"><?= $siteUser ? 'Tài khoản' : 'Đăng nhập' ?></a>
+                    <?php endif; ?>
+                    <?php if ($siteAdmin): ?>
+                        <a class="header-account-link" href="<?= url('admin/index.php') ?>">Quản trị</a>
+                    <?php endif; ?>
+                    <?php if ($siteUser): ?><a class="gp-notice-link" href="<?= e(url('public/notifications.php')) ?>" aria-label="Thông báo<?= $gpUnread ? ', '.$gpUnread.' chưa đọc' : '' ?>" title="Thông báo<?= $gpUnread ? ' ('.$gpUnread.' chưa đọc)' : '' ?>"><span aria-hidden="true">🔔</span><?php if ($gpUnread): ?><span class="gp-notice-link__count"><?= (int)$gpUnread ?></span><?php endif; ?></a><?php endif; ?>
+                </div>
             </div>
 
         </div>

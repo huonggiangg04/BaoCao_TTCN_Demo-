@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__.'/../includes/garden_plus.php';
 
 $user = current_user();
 if (!$user) {
@@ -13,6 +14,11 @@ $categoryId = (int)($_POST['category_id'] ?? $_GET['category'] ?? 0);
 $title = is_string($_POST['title'] ?? null) ? trim($_POST['title']) : '';
 $body = is_string($_POST['body'] ?? null) ? trim($_POST['body']) : '';
 
+// Nội dung chỉ được điền vào bản nháp, người dùng tự sửa/xóa trước khi đăng.
+if($_SERVER['REQUEST_METHOD']==='GET' && isset($_GET['observation'])){
+    $o=q('SELECT o.observation,o.observed_at,p.sow_date,p.growing_method,p.broad_region,v.name AS variety FROM garden_observations o JOIN garden_plans p ON p.id=o.plan_id JOIN tomato_varieties v ON v.id=p.variety_id WHERE o.id=? AND o.user_id=? AND p.user_id=?',[(int)$_GET['observation'],$user['id'],$user['id']])->fetch();
+    if($o){$title='Nhờ tư vấn dấu hiệu trên cây cà chua';$body="Giống: ".$o['variety']."\nTuổi cây khi ghi nhận: ".gp_age($o['sow_date'],$o['observed_at'])." ngày\nCách trồng: ".(['field'=>'Ngoài trời','greenhouse'=>'Nhà màng','pot'=>'Chậu'][$o['growing_method']]??'')."\nDấu hiệu: ".$o['observation']."\n\nCâu hỏi của tôi: ";}
+}
 // Kiểm tra và lưu chủ đề mới, sau đó chuyển đến trang thảo luận.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
@@ -81,7 +87,7 @@ require __DIR__ . '/../includes/header.php';
         <button class="forum-preview-toggle" id="insert-image-toggle" type="button">Chèn ảnh tại con trỏ</button>
         <span id="image-insert-status" aria-live="polite">Đặt con trỏ trong nội dung rồi chọn ảnh để chèn.</span>
       </div>
-      <small>Mô tả rõ giống cà chua, giai đoạn cây và điều kiện trồng nếu có liên quan.</small>
+      <small>Nội dung điền sẵn chỉ là bản nháp. Xóa mọi thông tin bạn không muốn công khai trước khi đăng.</small><br><small>Mô tả rõ giống cà chua, giai đoạn cây và điều kiện trồng nếu có liên quan.</small>
     </div>
     <div class="forum-compose-actions"><a href="<?= url('public/community.php') ?>">Hủy</a><button class="btn-forest" type="submit">Đăng chủ đề <b>→</b></button></div>
   </form>

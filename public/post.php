@@ -12,6 +12,8 @@ if (!$post) {
     exit;
 }
 $user = current_user();
+require_once __DIR__.'/../includes/garden_ui.php';
+if($user&&gp_ready())q('INSERT IGNORE INTO garden_read_posts(user_id,post_id) VALUES(?,?)',[$user['id'],$post['id']]);
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'comment') {
     csrf_verify();
     if (!$user) {
@@ -48,6 +50,7 @@ require __DIR__ . '/../includes/header.php';
 <div class="row"><div class="col-lg-8">
   <article>
     <h1 class="h2"><?= e($post['title']) ?></h1>
+    <?php if($user&&gp_ready()): $saved=(bool)q('SELECT 1 FROM garden_saved_posts WHERE user_id=? AND post_id=?',[$user['id'],$post['id']])->fetchColumn(); ?><?= gp_form('save_post') ?><?= gp_hidden('target_id',$post['id']).gp_hidden('enabled',$saved?'0':'1') ?><button class="btn btn-sm btn-outline-success mb-2"><?= $saved?'✓ Đã lưu · Bỏ lưu':'☆ Lưu bài viết' ?></button></form><?php endif; ?>
     <div class="text-muted small mb-3">
       <?= fmt_date($post['created_at']) ?><?= $post['author_name'] ? ' · ' . e($post['author_name']) : '' ?> · <?= (int)$post['views'] + 1 ?> lượt xem
       <?php if ($post['stage_name']): ?> · <span class="badge badge-stage"><?= e($post['stage_name']) ?></span><?php endif; ?>

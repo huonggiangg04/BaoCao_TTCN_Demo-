@@ -679,3 +679,60 @@ WHERE @load_forum_sample_data = 1 AND @forum_sample_author_id IS NOT NULL
 UPDATE forum_threads t
 SET last_reply_at=(SELECT MAX(r.created_at) FROM forum_replies r WHERE r.thread_id=t.id)
 WHERE t.title LIKE '[MẪU THỬ] %';
+
+-- Nâng cấp trợ lý canh tác cá nhân
+-- Chạy trên CSDL đang dùng, sau khi sao lưu. Không xóa dữ liệu cũ.
+CREATE TABLE IF NOT EXISTS garden_preferences (
+ user_id INT UNSIGNED PRIMARY KEY, experience ENUM('new','intermediate','advanced') NOT NULL DEFAULT 'new',
+ purpose ENUM('home','business','learning') NOT NULL DEFAULT 'home', minutes_per_day SMALLINT UNSIGNED NOT NULL DEFAULT 15,
+ city VARCHAR(40) NOT NULL DEFAULT '', notify_tasks TINYINT NOT NULL DEFAULT 1, notify_health TINYINT NOT NULL DEFAULT 1, notify_forum TINYINT NOT NULL DEFAULT 1,
+ FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS garden_schedule_adjustments (
+ plan_id BIGINT UNSIGNED PRIMARY KEY, stage VARCHAR(20) NOT NULL, observed_date DATE NOT NULL, shift_days SMALLINT NOT NULL,
+ FOREIGN KEY (plan_id) REFERENCES garden_plans(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS garden_journal (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, plan_id BIGINT UNSIGNED NOT NULL, entry_date DATE NOT NULL,
+ kind ENUM('growth','water','fertilizer','health','harvest','other') NOT NULL, note VARCHAR(2000) NOT NULL,
+ height_cm DECIMAL(6,1) NULL, flowers INT UNSIGNED NULL, fruits INT UNSIGNED NULL,
+ photo MEDIUMBLOB NULL, photo_mime VARCHAR(30) NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ KEY (plan_id,entry_date), FOREIGN KEY (plan_id) REFERENCES garden_plans(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS garden_plan_details (
+ plan_id BIGINT UNSIGNED PRIMARY KEY, plant_count INT UNSIGNED NOT NULL DEFAULT 1,
+ FOREIGN KEY (plan_id) REFERENCES garden_plans(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS garden_followups (
+ observation_id BIGINT UNSIGNED PRIMARY KEY, due_date DATE NOT NULL, outcome ENUM('pending','improved','same','worse') NOT NULL DEFAULT 'pending',
+ FOREIGN KEY (observation_id) REFERENCES garden_observations(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS garden_custom_tasks (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, plan_id BIGINT UNSIGNED NOT NULL, title VARCHAR(150) NOT NULL, due_date DATE NOT NULL, completed TINYINT NOT NULL DEFAULT 0,
+ KEY (plan_id,due_date), FOREIGN KEY (plan_id) REFERENCES garden_plans(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS garden_saved_posts (
+ user_id INT UNSIGNED NOT NULL, post_id INT UNSIGNED NOT NULL, PRIMARY KEY (user_id,post_id),
+ FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE, FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS garden_read_posts (
+ user_id INT UNSIGNED NOT NULL, post_id INT UNSIGNED NOT NULL, PRIMARY KEY (user_id,post_id),
+ FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE, FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS garden_forum_follows (
+ user_id INT UNSIGNED NOT NULL, thread_id BIGINT UNSIGNED NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (user_id,thread_id),
+ FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE, FOREIGN KEY (thread_id) REFERENCES forum_threads(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS garden_reply_votes (
+ user_id INT UNSIGNED NOT NULL, reply_id BIGINT UNSIGNED NOT NULL, PRIMARY KEY (user_id,reply_id),
+ FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE, FOREIGN KEY (reply_id) REFERENCES forum_replies(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS garden_notice_reads (
+ user_id INT UNSIGNED NOT NULL, notice_key VARCHAR(100) NOT NULL, PRIMARY KEY (user_id,notice_key),
+ FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS garden_completed_schedule (
+ plan_id BIGINT UNSIGNED NOT NULL, task_key VARCHAR(40) NOT NULL, scheduled_day SMALLINT UNSIGNED NOT NULL,
+ PRIMARY KEY(plan_id,task_key), FOREIGN KEY (plan_id) REFERENCES garden_plans(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
