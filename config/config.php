@@ -1,4 +1,5 @@
 <?php
+
 // Sao chép file này thành config.php rồi sửa thông tin. KHÔNG commit config.php lên Git.
 return [
     'db_host' => 'localhost',

@@ -10,12 +10,12 @@ if (!is_logged_in()) {
     ?>
     <section class="garden-preview-section" aria-label="Các chức năng trong lịch canh tác">
       <div class="garden-preview-grid">
-        <a class="garden-preview-card" href="#" onclick="alert('Vui lòng đăng nhập để sử dụng tính năng'); return false;"><span>01</span><h3>Lập lịch theo giống</h3><p>Tạo và chỉnh sửa nhiều vụ theo ngày gieo, vùng trồng và cách trồng.</p></a>
-        <a class="garden-preview-card" href="#" onclick="alert('Vui lòng đăng nhập để sử dụng tính năng'); return false;"><span>02</span><h3>Theo dõi tiến độ</h3><p>Xem các mốc chăm sóc dự kiến và đánh dấu công việc đã hoàn thành.</p></a>
-        <a class="garden-preview-card" href="#" onclick="alert('Vui lòng đăng nhập để sử dụng tính năng'); return false;"><span>03</span><h3>Gợi ý theo giai đoạn</h3><p>Nhận bài viết hướng dẫn và mục sâu bệnh cần quan sát theo giai đoạn cây.</p></a>
-        <a class="garden-preview-card" href="#" onclick="alert('Vui lòng đăng nhập để sử dụng tính năng'); return false;"><span>04</span><h3>Học từ vụ trước</h3><p>Lưu ngày thu hoạch và sản lượng để so sánh các vụ cùng giống và điều kiện trồng.</p></a>
-        <a class="garden-preview-card" href="#" onclick="alert('Vui lòng đăng nhập để sử dụng tính năng'); return false;"><span>05</span><h3>Nhật ký sâu bệnh</h3><p>Ghi nhận dấu hiệu, mức độ và trạng thái theo dõi trong từng vụ.</p></a>
-        <a class="garden-preview-card" href="#" onclick="alert('Vui lòng đăng nhập để sử dụng tính năng'); return false;"><span>06</span><h3>Lưu lịch sử cá nhân</h3><p>Giữ lại các vụ đã hoàn tất để dùng làm dữ liệu tham khảo cho kế hoạch sau.</p></a>
+        <a class="garden-preview-card" href="<?= e(url('public/account.php?return=calendar&notice=login_required')) ?>"><span>01</span><h3>Lập lịch theo giống</h3><p>Tạo và chỉnh sửa nhiều vụ theo ngày gieo, vùng trồng và cách trồng.</p></a>
+        <a class="garden-preview-card" href="<?= e(url('public/account.php?return=calendar&notice=login_required')) ?>"><span>02</span><h3>Theo dõi tiến độ</h3><p>Xem các mốc chăm sóc dự kiến và đánh dấu công việc đã hoàn thành.</p></a>
+        <a class="garden-preview-card" href="<?= e(url('public/account.php?return=calendar&notice=login_required')) ?>"><span>03</span><h3>Gợi ý theo giai đoạn</h3><p>Nhận bài viết hướng dẫn và mục sâu bệnh cần quan sát theo giai đoạn cây.</p></a>
+        <a class="garden-preview-card" href="<?= e(url('public/account.php?return=calendar&notice=login_required')) ?>"><span>04</span><h3>Học từ vụ trước</h3><p>Lưu ngày thu hoạch và sản lượng để so sánh các vụ cùng giống và điều kiện trồng.</p></a>
+        <a class="garden-preview-card" href="<?= e(url('public/account.php?return=calendar&notice=login_required')) ?>"><span>05</span><h3>Nhật ký sâu bệnh</h3><p>Ghi nhận dấu hiệu, mức độ và trạng thái theo dõi trong từng vụ.</p></a>
+        <a class="garden-preview-card" href="<?= e(url('public/account.php?return=calendar&notice=login_required')) ?>"><span>06</span><h3>Lưu lịch sử cá nhân</h3><p>Giữ lại các vụ đã hoàn tất để dùng làm dữ liệu tham khảo cho kế hoạch sau.</p></a>
       </div>
     </section>
 

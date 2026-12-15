@@ -15,6 +15,10 @@ $returnType = is_string($returnTypeValue) && in_array($returnTypeValue, ['post',
 $returnSlugValue = $_POST['return_slug'] ?? $_GET['slug'] ?? '';
 $returnSlug = is_string($returnSlugValue) ? $returnSlugValue : '';
 
+if (!$user && $_SERVER['REQUEST_METHOD'] === 'GET' && $returnType === 'calendar' && ($_GET['notice'] ?? '') === 'login_required') {
+    flash('info', 'Đăng nhập để sử dụng các chức năng.');
+}
+
 // Xử lý đăng nhập, đăng xuất và cập nhật hồ sơ trước khi hiển thị trang tài khoản.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
