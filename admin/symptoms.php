@@ -8,5 +8,6 @@ simple_crud([
                   'options' => ['leaf' => 'Lá', 'stem' => 'Thân', 'flower' => 'Hoa', 'fruit' => 'Quả', 'root' => 'Rễ', 'whole_plant' => 'Toàn cây']],
                'description' => ['label' => 'Mô tả', 'type' => 'textarea']],
   'list' => ['name' => 'Tên', 'body_part' => 'Bộ phận'],
+  'image_upload' => true,
   'order' => "FIELD(body_part,'leaf','stem','flower','fruit','root','whole_plant'), name",
 ]);

@@ -1854,6 +1854,271 @@ a {
   vertical-align: middle;
 }
 
+/* Admin workspace */
+.admin-body {
+  min-height: 100vh;
+  color: #24352f;
+  background:
+    radial-gradient(ellipse at 92% 0, rgba(230, 240, 224, .6), transparent 27rem),
+    #f4f7f4;
+}
+.admin-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  padding-block: .55rem;
+  background: rgba(35, 58, 48, .97);
+  box-shadow: 0 5px 18px rgba(25, 50, 40, .12);
+  backdrop-filter: blur(12px);
+}
+.admin-nav .navbar-brand {
+  letter-spacing: -.025em;
+  font-size: 1.15rem;
+}
+.admin-nav .nav-link {
+  margin-inline: .12rem;
+  padding: .55rem .75rem !important;
+  border-radius: .65rem;
+  color: rgba(255,255,255,.75);
+  transition: color .18s ease, background .18s ease;
+}
+.admin-nav .nav-link:hover,
+.admin-nav .nav-link.active {
+  color: #fff;
+  background: rgba(255,255,255,.12);
+}
+.admin-nav .nav-link.active {
+  box-shadow: inset 0 -2px #f2c14e;
+}
+.admin-nav .navbar-text {
+  color: rgba(255,255,255,.8);
+}
+.admin-nav .btn-outline-light {
+  border-color: rgba(255,255,255,.35);
+}
+.admin-main {
+  max-width: 1680px;
+  min-height: calc(100vh - 66px);
+  margin-inline: auto;
+}
+.admin-login-page {
+  position: relative;
+  overflow-x: hidden;
+}
+.admin-login-shell {
+  width: min(100% - 2rem, 430px);
+  margin-inline: auto;
+}
+.admin-login-card {
+  border-radius: 1.25rem !important;
+  box-shadow: 0 22px 65px rgba(31, 58, 45, .12) !important;
+}
+.admin-login-card h1 {
+  margin-bottom: 1.75rem !important;
+}
+.admin-body h1,
+.admin-body h2,
+.admin-body h3 {
+  color: #20382e;
+  letter-spacing: -.025em;
+}
+.admin-body h1 {
+  font-size: clamp(1.45rem, 2vw, 1.9rem);
+  font-weight: 750;
+}
+.admin-body .card {
+  overflow: hidden;
+  border: 1px solid #e5ebe6;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 5px 22px rgba(31, 58, 45, .045);
+}
+.admin-body .card-header {
+  padding: .95rem 1.15rem;
+  border-bottom-color: #edf1ed;
+  background: #fff;
+  color: #30463b;
+}
+.admin-body .card-body {
+  padding: 1.2rem;
+}
+.admin-body .form-label {
+  margin-bottom: .45rem;
+  color: #34483e;
+  font-size: .9rem;
+}
+.admin-body .form-control,
+.admin-body .form-select {
+  min-height: 2.7rem;
+  border-color: #dce5de;
+  border-radius: .7rem;
+  background-color: #fff;
+}
+.admin-body textarea.form-control {
+  min-height: auto;
+}
+.admin-body .form-control:focus,
+.admin-body .form-select:focus {
+  border-color: #7ea78d;
+  box-shadow: 0 0 0 .22rem rgba(73, 133, 92, .13);
+}
+.admin-body .btn {
+  border-radius: .65rem;
+  font-weight: 600;
+}
+.admin-body .btn-danger {
+  border-color: #be3f34;
+  background: #be3f34;
+}
+.admin-body .btn-danger:hover {
+  border-color: #a7352c;
+  background: #a7352c;
+}
+.admin-body .table-responsive.card {
+  border-radius: 1rem;
+}
+.admin-body .table-admin {
+  --bs-table-bg: #fff;
+  margin: 0;
+}
+.admin-body .table-admin thead th {
+  padding: .9rem 1rem;
+  border-bottom: 1px solid #e8eee9;
+  background: #f7faf7;
+  color: #65766c;
+  font-size: .75rem;
+  font-weight: 750;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.admin-body .table-admin tbody td {
+  padding: .85rem 1rem;
+  border-color: #edf1ed;
+}
+.admin-body .table-admin tbody tr:last-child td {
+  border-bottom: 0;
+}
+.admin-body .table-admin tbody tr:hover > * {
+  --bs-table-bg: #fbfdfb;
+}
+.admin-body .table-admin a:not(.btn) {
+  color: #315e43;
+  text-decoration: none;
+}
+.admin-body .table-admin a:not(.btn):hover {
+  color: #a7352c;
+  text-decoration: underline;
+}
+.admin-body .stat-card {
+  height: 100%;
+  border-radius: 1rem;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.admin-body .stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 25px rgba(31, 58, 45, .09);
+}
+.admin-body .stat-card .num {
+  color: #315e43;
+  font-size: clamp(1.65rem, 2.4vw, 2.15rem);
+  line-height: 1.15;
+}
+.admin-welcome {
+  position: relative;
+  display: flex;
+  min-height: 150px;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 1.5rem 1.8rem;
+  border: 1px solid #e1ebe1;
+  border-radius: 1.15rem;
+  background: linear-gradient(115deg, #fff 5%, #f2f8ef 100%);
+  box-shadow: 0 8px 26px rgba(31, 58, 45, .045);
+}
+.admin-welcome h1 {
+  margin-top: .35rem;
+}
+.admin-welcome p {
+  color: #718077;
+}
+.admin-welcome__eyebrow {
+  color: #66836d;
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+.admin-welcome__mark {
+  display: grid;
+  width: 92px;
+  height: 92px;
+  place-items: center;
+  border: 1px solid rgba(83, 127, 91, .13);
+  border-radius: 50%;
+  background: rgba(255,255,255,.62);
+  color: #6f9a73;
+  font-size: 3.8rem;
+  line-height: 1;
+}
+.admin-body .list-group-item {
+  padding: .9rem 1.1rem;
+  border-color: #edf1ed;
+}
+.admin-body .pagination {
+  gap: .25rem;
+}
+.admin-body .page-link {
+  border-color: #e0e8e1;
+  border-radius: .55rem !important;
+  color: #315e43;
+}
+.admin-body .page-item.active .page-link {
+  border-color: #315e43;
+  background: #315e43;
+}
+.admin-body .alert {
+  border: 0;
+  border-radius: .8rem;
+}
+
+@media (max-width: 1199.98px) {
+  .admin-nav .navbar-collapse {
+    padding-top: .75rem;
+  }
+  .admin-nav .navbar-nav {
+    gap: .15rem;
+  }
+}
+@media (max-width: 575.98px) {
+  .admin-main {
+    padding-top: 1.25rem !important;
+  }
+  .admin-main .d-flex.justify-content-between.align-items-center {
+    align-items: flex-start !important;
+    gap: .8rem;
+  }
+  .admin-main .d-flex.justify-content-between.align-items-center > .btn {
+    flex: 0 0 auto;
+  }
+  .admin-body .card-body {
+    padding: 1rem;
+  }
+  .admin-welcome {
+    min-height: 130px;
+    padding: 1.2rem;
+  }
+  .admin-welcome__mark {
+    width: 58px;
+    height: 58px;
+    font-size: 2.4rem;
+  }
+  .admin-body .table-admin thead th,
+  .admin-body .table-admin tbody td {
+    padding: .75rem;
+  }
+}
+
 /* ====================================================================
    11. HIỂN THỊ TRÊN NHIỀU MÀN HÌNH – trang chủ trên điện thoại (đầu trang, chân trang và trang tra cứu có phần riêng trong mục tương ứng)
    ==================================================================== */
@@ -2279,26 +2544,51 @@ a {
 .diagnosis-section-heading { margin-bottom: .75rem; }
 .diagnosis-section-heading h2 { margin: .25rem 0; color: #244d39; font-size: 1.15rem; font-weight: 750; }
 .diagnosis-section-heading p { margin: 0; color: #768279; font-size: .82rem; }
-.tomato-plant-map { position: relative; width: min(100%,380px); margin: .25rem auto 0; overflow: hidden; border-radius: .75rem; background: #f8f8f4; }
+/* Vùng chọn được căn theo ảnh gốc 864 × 1152. */
+.tomato-plant-map { position: relative; width: min(100%,380px); margin: .25rem auto 0; overflow: hidden; border-radius: .75rem; background: #f8f8f4; padding: 0; }
 .tomato-plant { display: block; width: 100%; height: auto; }
-.tomato-plant-hotspots { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.tomato-plant-hotspots { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
 .tomato-plant-hotspots .plant-part { cursor: pointer; outline: none; }
-.tomato-plant-hotspots .plant-hit-area { fill: transparent; stroke: transparent; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; pointer-events: all; transition: fill .16s ease,stroke .16s ease,stroke-width .16s ease; }
-.tomato-plant-hotspots .plant-part--stem .plant-hit-area { fill: none; stroke-width: 48; }
-.tomato-plant-hotspots .plant-part--stem .plant-hit-area--branch { stroke-width: 21; }
-.tomato-plant-hotspots .plant-part--root .plant-hit-area { fill: none; stroke-width: 46; }
-.tomato-plant-hotspots .plant-part:hover .plant-hit-area,
-.tomato-plant-hotspots .plant-part:focus-visible .plant-hit-area,
-.tomato-plant-hotspots .plant-part.is-selected .plant-hit-area { fill: rgba(255,190,55,.22); stroke: rgba(177,112,14,.92); stroke-width: 6; }
-.tomato-plant-hotspots .plant-part--stem:hover .plant-hit-area,
-.tomato-plant-hotspots .plant-part--stem:focus-visible .plant-hit-area,
-.tomato-plant-hotspots .plant-part--stem.is-selected .plant-hit-area { fill: none; stroke-width: 48; }
-.tomato-plant-hotspots .plant-part--stem:hover .plant-hit-area--branch,
-.tomato-plant-hotspots .plant-part--stem:focus-visible .plant-hit-area--branch,
-.tomato-plant-hotspots .plant-part--stem.is-selected .plant-hit-area--branch { stroke-width: 21; }
-.tomato-plant-hotspots .plant-part--root:hover .plant-hit-area,
-.tomato-plant-hotspots .plant-part--root:focus-visible .plant-hit-area,
-.tomato-plant-hotspots .plant-part--root.is-selected .plant-hit-area { fill: none; stroke-width: 46; }
+/* Độ rộng stroke ở đây chỉ để dễ nhấn, không được tô khi chọn. */
+.tomato-plant-hotspots .plant-hit-area {
+    fill: transparent;
+    stroke: transparent;
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: all;
+}
+.tomato-plant-hotspots .plant-part--stem .plant-hit-area { stroke-width: 12; }
+.tomato-plant-hotspots .plant-part--root .plant-hit-area { stroke-width: 18; }
+.tomato-plant-hotspots .plant-part--flower .plant-hit-area { stroke-width: 10; }
+.tomato-plant-hotspots .plant-part--fruit .plant-hit-area { stroke-width: 8; }
+/* Tô sáng đúng đường bao ảnh, độc lập với vùng nhấn. */
+.tomato-plant-hotspots .plant-highlight {
+    fill: transparent;
+    stroke: transparent;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+    transition: fill .16s ease, stroke .16s ease;
+}
+.tomato-plant-hotspots .plant-part:focus-visible .plant-highlight,
+.tomato-plant-hotspots .plant-part.is-selected .plant-highlight {
+    fill: rgba(255,190,55,.32);
+    stroke: rgba(177,112,14,.92);
+}
+@media (hover: hover) and (pointer: fine) {
+    .tomato-plant-hotspots .plant-part:hover .plant-highlight {
+        fill: rgba(255,190,55,.22);
+        stroke: rgba(177,112,14,.78);
+    }
+}
+/* Thêm class is-debug vào thẻ SVG để xem các vùng đã vẽ. */
+.tomato-plant-hotspots.is-debug .plant-part--leaf .plant-highlight { fill: rgba(0,130,255,.4); stroke: #0082ff; }
+.tomato-plant-hotspots.is-debug .plant-part--stem .plant-highlight { fill: rgba(0,210,160,.4); stroke: #00a87f; }
+.tomato-plant-hotspots.is-debug .plant-part--flower .plant-highlight { fill: rgba(255,220,0,.4); stroke: #c89b00; }
+.tomato-plant-hotspots.is-debug .plant-part--fruit .plant-highlight { fill: rgba(255,42,50,.4); stroke: #e92730; }
+.tomato-plant-hotspots.is-debug .plant-part--root .plant-highlight { fill: rgba(194,25,255,.4); stroke: #a921d8; }
 .plant-part-controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; margin: .7rem auto 0; max-width: 380px; }
 .plant-part-control { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; min-height: 3.15rem; padding: .48rem .65rem; border: 1px solid #d5e1d2; border-radius: .65rem; color: #49604d; background: #f7faf5; font-size: .82rem; font-weight: 700; text-align: left; cursor: pointer; }
 .plant-part-control small { color: #768279; font-size: .7rem; font-weight: 500; }
@@ -2389,8 +2679,9 @@ a {
 .forum-thread-panel { min-height: 360px; }
 .forum-result-count { color: #859086; font-size: .75rem; }
 .forum-thread-list { min-height: 180px; }
-.forum-thread-row { display: grid; grid-template-columns: 2.5rem minmax(0,1fr) 3.2rem 3.5rem 6rem; align-items: center; gap: .65rem; padding: .8rem .9rem; border-bottom: 1px solid #edf0eb; }
+.forum-thread-row { display: grid; grid-template-columns: 2.5rem minmax(0,1fr) 3.2rem 3.5rem; align-items: center; gap: .65rem; padding: .8rem .9rem; border-bottom: 1px solid #edf0eb; }
 .forum-thread-avatar { display: grid; place-items: center; flex: 0 0 2.3rem; width: 2.3rem; height: 2.3rem; border-radius: 50%; color: #fff; background: #477c56; font-size: .9rem; font-weight: 750; }
+.forum-thread-avatar img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .forum-thread-main { min-width: 0; }
 .forum-thread-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; color: #8a958c; font-size: .68rem; }
 .forum-category-tag { color: #3b7650; font-size: .7rem; font-weight: 700; text-decoration: none; }
@@ -2405,10 +2696,8 @@ a {
 .forum-profile-avatar:hover { color: #fff; box-shadow: 0 0 0 3px #dcebd8; }
 .forum-thread-count { display: grid; color: #76847a; text-align: center; }
 .forum-thread-count strong,.forum-thread-views strong { color: #46664f; font-size: .85rem; }
-.forum-thread-count span,.forum-thread-views span,.forum-thread-latest small { color: #929b94; font-size: .63rem; }
+.forum-thread-count span,.forum-thread-views span { color: #929b94; font-size: .63rem; }
 .forum-thread-views { display: grid; color: #76847a; text-align: center; }
-.forum-thread-latest { display: grid; min-width: 0; text-align: right; }
-.forum-thread-latest span { overflow: hidden; color: #53675a; font-size: .7rem; text-overflow: ellipsis; white-space: nowrap; }
 .forum-highlights { position: sticky; top: 1rem; grid-column: 3; min-width: 0; align-self: start; }
 .forum-highlight-list { margin: 0; padding: .25rem 1rem .55rem 2rem; }
 .forum-highlight-list li { padding: .65rem 0; border-bottom: 1px solid #edf0eb; color: #91a096; }
@@ -2430,8 +2719,10 @@ a {
 .forum-post__author strong { color: #385342; font-size: .8rem; overflow-wrap: anywhere; }
 .forum-post__author small { color: #929b94; font-size: .68rem; }
 .forum-post__content { min-width: 0; padding: .9rem 1rem; }
-.forum-thread-inline-image { margin: .8rem 0; }
-.forum-thread-inline-image img { display: block; width: min(100%, 760px); max-height: 640px; border: 1px solid #e0e7de; border-radius: .55rem; object-fit: contain; }
+.forum-thread-inline-image,
+.forum-reply-image { margin: .8rem 0; }
+.forum-thread-inline-image img,
+.forum-reply-image img { display: block; width: min(100%, 760px); max-height: 640px; border: 1px solid #e0e7de; border-radius: .55rem; object-fit: contain; }
 .forum-post__content h1 { margin: .55rem 0 1rem; color: #274a37; font-size: 1.35rem; font-weight: 750; }
 .forum-post__body { min-height: 50px; color: #46564b; font-size: .9rem; line-height: 1.7; overflow-wrap: anywhere; }
 .forum-post__stats { margin-top: 1rem; padding-top: .65rem; border-top: 1px solid #edf0eb; color: #8a958c; font-size: .7rem; }
@@ -2447,6 +2738,8 @@ a {
 .forum-reply-box h2,.forum-detail-aside h2 { margin: 0 0 .7rem; color: #2d4e3c; font-size: 1rem; font-weight: 750; }
 .forum-reply-form { display: grid; gap: .6rem; }
 .forum-reply-form textarea { resize: vertical; }
+.forum-reply-image-field { display: grid; gap: .35rem; }
+.forum-reply-image-field .form-text { color: #748078; font-size: .75rem; }
 .forum-detail-aside p { color: #748078; font-size: .8rem; line-height: 1.6; }
 .community-profile-page { display: grid; gap: .9rem; max-width: 980px; margin: .3rem auto 2rem; }
 .community-profile-card { display: flex; align-items: flex-start; gap: 1.2rem; padding: clamp(1rem,3vw,1.6rem); border: 1px solid #e0e7de; border-radius: .75rem; background: #fff; }
@@ -2504,6 +2797,10 @@ a {
 .post-comment.is-pending { padding: .85rem; border: 1px dashed #d7c58b; border-radius: .65rem; background: #fffaf0; }
 .post-comment__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; color: #768178; font-size: .75rem; }
 .post-comment__meta strong { color: var(--ink); font-size: .82rem; }
+.post-comment__avatar { display: grid; place-items: center; flex: 0 0 2.35rem; width: 2.35rem; height: 2.35rem; overflow: hidden; border-radius: 50%; color: #fff; background: #477c56; font-size: .9rem; font-weight: 750; text-decoration: none; }
+.post-comment__avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.post-comment__avatar:hover { color: #fff; box-shadow: 0 0 0 3px #dcebd8; }
+.post-comment__meta strong a { color: var(--ink); }
 .post-comment__meta time { margin-left: auto; }
 .post-comment > p { margin: .45rem 0 0; color: #526057; font-size: .88rem; line-height: 1.6; }
 .comment-pending-label { padding: .16rem .45rem; border-radius: 99px; color: #805d0d; background: #fff1d4; font-size: .67rem; font-weight: 700; }
@@ -2514,7 +2811,6 @@ a {
   .forum-highlights { position: static; grid-column: 2; }
   .forum-highlights > .forum-panel { position: static; }
   .forum-thread-row { grid-template-columns: 2.5rem minmax(0,1fr) 3.2rem 3.5rem; }
-  .forum-thread-latest { display: none; }
   .variety-cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .garden-preview-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .garden-profile .card-body { grid-template-columns: 1fr; }
@@ -2541,7 +2837,6 @@ a {
   .forum-sidebar > .forum-panel { position: static; }
   .forum-thread-row { grid-template-columns: 2.5rem minmax(0,1fr) 3.2rem; }
   .forum-thread-views { display: none; }
-  .forum-thread-latest { display: none; }
   .forum-detail-aside { order: -1; }
   .forum-post { grid-template-columns: 88px minmax(0,1fr); }
   .forum-post__author { padding: .8rem .35rem; }

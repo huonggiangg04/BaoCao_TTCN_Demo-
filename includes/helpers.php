@@ -211,9 +211,13 @@ function normalize_files($f)
 function save_uploaded_image($file, $maxBytes = null)
 {
     $msgs = [UPLOAD_ERR_INI_SIZE => 'Ảnh vượt quá dung lượng cho phép của máy chủ.',
-             UPLOAD_ERR_FORM_SIZE => 'Ảnh quá lớn.', UPLOAD_ERR_PARTIAL => 'Ảnh tải lên chưa đầy đủ.'];
-    if ($file['error'] !== UPLOAD_ERR_OK) {
-        throw new RuntimeException($msgs[$file['error']] ?? 'Lỗi tải ảnh lên.');
+             UPLOAD_ERR_FORM_SIZE => 'Ảnh quá lớn.', UPLOAD_ERR_PARTIAL => 'Ảnh tải lên chưa đầy đủ.',
+             UPLOAD_ERR_NO_TMP_DIR => 'Máy chủ chưa cấu hình thư mục tạm để nhận ảnh.',
+             UPLOAD_ERR_CANT_WRITE => 'Máy chủ không ghi được tệp ảnh vào thư mục tạm.',
+             UPLOAD_ERR_EXTENSION => 'Một tiện ích PHP đã dừng việc tải ảnh lên.'];
+    $uploadError = (int)($file['error'] ?? UPLOAD_ERR_NO_FILE);
+    if ($uploadError !== UPLOAD_ERR_OK) {
+        throw new RuntimeException($msgs[$uploadError] ?? 'Lỗi tải ảnh lên.');
     }
     $c = config();
     $maxBytes = $maxBytes === null ? (int)$c['upload_max_bytes'] : (int)$maxBytes;

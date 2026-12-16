@@ -1,5 +1,15 @@
 <?php
-require_once __DIR__.'/../includes/garden_ui.php';$u=current_user();if(!$u)redirect('public/account.php?return=calendar');$uid=(int)$u['id'];$page_title='Hồ sơ khu vườn';$active='profile';$pref=gp_prefs($uid);$plans=gp_plans($uid,false);$ready=gp_ready();$completed=array_values(array_filter($plans,fn($p)=>$p['status']==='completed'));require __DIR__.'/../includes/header.php';
+require_once __DIR__.'/../includes/garden_ui.php';
+$u=current_user();
+if(!$u)redirect('public/account.php?return=calendar');
+$uid=(int)$u['id'];
+$page_title='Hồ sơ khu vườn';
+$active='profile';
+$pref=gp_prefs($uid);
+$plans=gp_plans($uid,false);
+$ready=gp_ready();
+$completed=array_values(array_filter($plans,fn($p)=>$p['status']==='completed'));
+require __DIR__.'/../includes/header.php';
 ?>
 <section class="gp-hero"><div><span class="eyebrow">THIẾT LẬP & HÀNH TRÌNH</span><h1>Hồ sơ khu vườn</h1><p>Điều chỉnh trải nghiệm và xem lại thành quả của bạn.</p></div><a class="btn-forest" href="<?= e(url('public/calendar.php')) ?>">Lịch canh tác →</a></section>
 <?php if(!$ready): gp_migration_notice();else: ?>

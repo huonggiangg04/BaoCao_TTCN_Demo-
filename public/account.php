@@ -140,8 +140,8 @@ require __DIR__ . '/../includes/header.php';
             </div>
             <div class="account-avatar-editor__field">
               <label class="form-label" for="profile-avatar">Ảnh đại diện</label>
-              <input class="form-control" id="profile-avatar" type="file" name="avatar" accept="image/jpeg,image/png,image/gif,image/webp">
-              <small>JPG, PNG, GIF hoặc WEBP; tối đa 2 MB.</small>
+              <input class="form-control" id="profile-avatar" type="file" name="avatar" accept="image/jpeg,image/png,image/gif,image/webp" data-preview="#avatarPreview">
+              <small>JPG, PNG, GIF hoặc WEBP; tối đa <?= round(config()['upload_max_bytes'] / 1048576, 1) ?> MB.</small>
             </div>
           </div>
           <div class="account-profile-form-grid">

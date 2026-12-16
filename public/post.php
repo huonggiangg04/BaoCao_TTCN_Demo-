@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'comme
 count_view($post['id']);
 $images = get_post_images($post['id']);
 $related = get_related_posts($post);
-$comments = q("SELECT pc.id,u.full_name,pc.body,pc.created_at
+$comments = q("SELECT pc.id,u.id AS user_id,u.full_name,u.avatar_path,pc.body,pc.created_at
                FROM post_comments pc
                JOIN users u ON u.id=pc.user_id
                WHERE pc.post_id=? AND pc.status='approved'
@@ -81,7 +81,19 @@ require __DIR__ . '/../includes/header.php';
     <?php endif; ?>
     <div class="post-comment-list">
       <?php if (!$comments): ?><p class="empty-state">Chưa có bình luận nào. Hãy bắt đầu cuộc trao đổi.</p><?php endif; ?>
-      <?php foreach ($comments as $comment): ?><article class="post-comment"><div class="post-comment__meta"><strong><?= e($comment['full_name']) ?></strong><time datetime="<?= e($comment['created_at']) ?>"><?= e(fmt_date($comment['created_at'])) ?></time></div><p><?= nl2br(e($comment['body'])) ?></p></article><?php endforeach; ?>
+      <?php foreach ($comments as $comment): $profileUrl = url('public/community_profile.php?id=' . (int)$comment['user_id']); ?>
+        <article class="post-comment">
+          <div class="post-comment__meta">
+            <a class="post-comment__avatar" href="<?= e($profileUrl) ?>" aria-label="Xem hồ sơ của <?= e($comment['full_name']) ?>">
+              <?php if (!empty($comment['avatar_path'])): ?><img src="<?= e(upload_url($comment['avatar_path'])) ?>" alt="Ảnh đại diện của <?= e($comment['full_name']) ?>" loading="lazy">
+              <?php else: ?><span aria-hidden="true"><?= e(mb_strtoupper(mb_substr($comment['full_name'], 0, 1, 'UTF-8'), 'UTF-8')) ?></span><?php endif; ?>
+            </a>
+            <strong><a class="forum-profile-link" href="<?= e($profileUrl) ?>"><?= e($comment['full_name']) ?></a></strong>
+            <time datetime="<?= e($comment['created_at']) ?>"><?= e(fmt_date($comment['created_at'])) ?></time>
+          </div>
+          <p><?= nl2br(e($comment['body'])) ?></p>
+        </article>
+      <?php endforeach; ?>
     </div>
   </section>
 </div>

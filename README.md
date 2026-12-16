@@ -52,7 +52,7 @@ Trong ô Nội dung: dòng bắt đầu bằng `## ` là tiêu đề mục; dòn
 ## Yêu cầu môi trường
 - PHP 8.x, PDO MySQL và mbstring; MySQL/MariaDB tương thích với dự án.
 - Trình duyệt hiện đại có JavaScript.
-- Internet cho Bootstrap CDN và API thời tiết Open-Meteo. Ảnh nhật ký tối đa 2 MB; nếu tải ảnh lỗi, kiểm tra `upload_max_filesize`, `post_max_size`, `max_allowed_packet`, quyền ghi và dung lượng CSDL.
+- Internet cho Bootstrap CDN và API thời tiết Open-Meteo. Ảnh tải lên tối đa 10 MB mỗi tệp; nếu tải ảnh lỗi, kiểm tra `upload_max_filesize`, `post_max_size`, `max_allowed_packet`, quyền ghi và dung lượng CSDL.
 
 ## Kiểm thử đã thực hiện cho bản nâng cấp
 - `php -l` cho mã PHP; `node --check assets/js/garden-plus.js`.

@@ -17,9 +17,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <title>Đăng nhập quản trị</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
 <link rel="stylesheet" href="<?= url('assets/css/style.css') ?>"></head>
-<body class="admin-body d-flex align-items-center" style="min-height:100vh">
-<div class="container" style="max-width:420px">
-  <div class="card shadow-sm"><div class="card-body p-4">
+<body class="admin-body admin-login-page d-flex align-items-center">
+<div class="container admin-login-shell">
+  <div class="card admin-login-card"><div class="card-body p-4 p-sm-5">
     <h1 class="h4 text-center mb-4">🍅 Đăng nhập quản trị</h1>
     <?php if ($error): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
     <form method="post" autocomplete="off"><?= csrf_field() ?>

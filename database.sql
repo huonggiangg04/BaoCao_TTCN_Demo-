@@ -135,21 +135,24 @@ CREATE TABLE IF NOT EXISTS pest_symptoms (
     FOREIGN KEY (symptom_id) REFERENCES symptoms(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 10. Ảnh gắn với bài viết hoặc sâu bệnh.
--- PHP kiểm tra mỗi ảnh chỉ gắn với một trong hai loại đối tượng.
+-- 10. Ảnh gắn với bài viết, sâu bệnh hoặc triệu chứng.
 CREATE TABLE IF NOT EXISTS images (
   id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
   file_path   VARCHAR(255) NOT NULL,
   alt_text    VARCHAR(200) NULL,
   post_id     INT UNSIGNED NULL,
   pest_id     INT UNSIGNED NULL,
+  symptom_id  INT UNSIGNED NULL,
   uploaded_by INT UNSIGNED NULL,
   created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
+  KEY idx_images_symptom (symptom_id),
   CONSTRAINT fk_images_post
     FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
   CONSTRAINT fk_images_pest
     FOREIGN KEY (pest_id) REFERENCES pests(id) ON DELETE CASCADE,
+  CONSTRAINT fk_images_symptom
+    FOREIGN KEY (symptom_id) REFERENCES symptoms(id) ON DELETE CASCADE,
   CONSTRAINT fk_images_uploader
     FOREIGN KEY (uploaded_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -341,12 +344,16 @@ CREATE TABLE IF NOT EXISTS forum_replies (
   thread_id BIGINT UNSIGNED NOT NULL,
   user_id INT UNSIGNED NOT NULL,
   body TEXT NOT NULL,
+  image_path VARCHAR(255) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_forum_replies_thread_created (thread_id, created_at),
   CONSTRAINT fk_forum_replies_thread FOREIGN KEY (thread_id) REFERENCES forum_threads(id) ON DELETE CASCADE,
   CONSTRAINT fk_forum_replies_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE forum_replies
+  ADD COLUMN IF NOT EXISTS image_path VARCHAR(255) NULL AFTER body;
 
 INSERT IGNORE INTO forum_categories (slug, name, description, sort_order) VALUES
   ('thong-bao-huong-dan', 'Thông báo & hướng dẫn', 'Thông tin sử dụng diễn đàn và tài liệu dành cho người trồng.', 1),
