@@ -2892,7 +2892,7 @@ a {
 
 /* Lịch canh tác sau đăng nhập: một hành trình, các công cụ nằm trong từng giai đoạn. */
 .garden-phase-panel { margin: 1rem 0; }
-.garden-phase-nav { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); padding: .75rem 0 1.1rem; margin: .5rem 0 .65rem; border-bottom: 1px solid var(--line); }
+.garden-phase-nav { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); padding: .75rem 0 1.1rem; margin: .5rem 0 .65rem; border-bottom: 1px solid var(--line); }
 .garden-phase-nav__item { position: relative; display: flex; flex-direction: column; align-items: center; gap: .25rem; min-width: 0; padding: 0 .3rem; color: #596960; text-align: center; text-decoration: none; }
 .garden-phase-nav__item::before { position: absolute; top: .47rem; left: -50%; width: 100%; height: 2px; background: #dce5d9; content: ''; }
 .garden-phase-nav__item:first-child::before { display: none; }
@@ -2958,7 +2958,7 @@ a {
 }
 @media (max-width: 480px) {
   .garden-phase-panel .garden-section-heading { align-items: flex-start; flex-direction: column; gap: .5rem; }
-  .garden-phase-nav { grid-template-columns: repeat(5,minmax(105px,1fr)); overflow-x: auto; padding-bottom: .65rem; }
+  .garden-phase-nav { grid-template-columns: repeat(6,minmax(105px,1fr)); overflow-x: auto; padding-bottom: .65rem; }
   .garden-phase__summary { grid-template-columns: 1.8rem minmax(0,1fr) 1rem; padding: .7rem; gap: .5rem; }
   .garden-phase__number { width: 1.8rem; height: 1.8rem; }
   .garden-phase__meta { grid-column: 2; grid-row: 2; text-align: left; flex-direction: row; flex-wrap: wrap; gap: .25rem .5rem; }

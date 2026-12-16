@@ -229,7 +229,7 @@ CREATE TABLE IF NOT EXISTS garden_plans (
   sow_date DATE NOT NULL,
   broad_region ENUM('north','central','south','highlands','unspecified') NOT NULL DEFAULT 'unspecified',
   growing_method ENUM('field','greenhouse','pot') NOT NULL DEFAULT 'field',
-  stage_override ENUM('nursery','vegetative','flowering','fruiting','harvest') NULL,
+  stage_override ENUM('soil_prep','nursery','vegetative','flowering','fruiting','harvest') NULL,
   status ENUM('active','completed','archived') NOT NULL DEFAULT 'active',
   first_harvest_date DATE NULL,
   yield_kg DECIMAL(8,2) UNSIGNED NULL,
@@ -243,6 +243,9 @@ CREATE TABLE IF NOT EXISTS garden_plans (
   CONSTRAINT fk_garden_plans_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   CONSTRAINT fk_garden_plans_variety FOREIGN KEY (variety_id) REFERENCES tomato_varieties(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE garden_plans
+  MODIFY stage_override ENUM('soil_prep','nursery','vegetative','flowering','fruiting','harvest') NULL;
 
 CREATE TABLE IF NOT EXISTS garden_plan_tasks (
   plan_id BIGINT UNSIGNED NOT NULL,

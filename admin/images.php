@@ -2,11 +2,18 @@
 require_once __DIR__ . '/../includes/auth.php';
 require_login();
 
+if (!q("SHOW COLUMNS FROM images LIKE 'symptom_id'")->fetch()) {
+    q("ALTER TABLE images ADD symptom_id INT UNSIGNED NULL,
+       ADD KEY idx_images_symptom (symptom_id),
+       ADD CONSTRAINT fk_images_symptom FOREIGN KEY (symptom_id) REFERENCES symptoms(id) ON DELETE CASCADE");
+}
+
 $filters = [
     'all' => ['label' => 'Tất cả ảnh', 'section' => null],
     'articles' => ['label' => 'Bài viết', 'section' => 'articles'],
     'pests' => ['label' => 'Sâu hại', 'section' => 'pests'],
     'diseases' => ['label' => 'Bệnh', 'section' => 'diseases'],
+    'symptoms' => ['label' => 'Triệu chứng', 'section' => 'symptoms'],
     'unassigned' => ['label' => 'Chưa gắn', 'section' => 'unassigned'],
 ];
 $filterValue = $_GET['type'] ?? $_POST['type'] ?? 'all';
@@ -61,30 +68,33 @@ foreach ($postsWithInlineImages as $inlinePost) {
 }
 
 $librarySql = "SELECT 'thumbnail' AS image_kind, p.id AS image_id, p.thumbnail AS file_path,
-                      p.title AS post_title, p.id AS pid, NULL AS pest_name, NULL AS did, NULL AS pest_type,
+                      p.title AS post_title, p.id AS pid, NULL AS item_name, NULL AS item_id, NULL AS pest_type,
                       p.updated_at AS created_at, 'articles' AS section_type
                FROM posts p
                WHERE p.thumbnail IS NOT NULL AND p.thumbnail<>''
                  AND NOT EXISTS (SELECT 1 FROM images i WHERE i.post_id=p.id AND i.file_path=p.thumbnail)
                UNION ALL
                SELECT 'image' AS image_kind, i.id AS image_id, i.file_path,
-                      p.title AS post_title, p.id AS pid, d.name AS pest_name, d.id AS did, d.type AS pest_type,
+                      p.title AS post_title, p.id AS pid, COALESCE(d.name,s.name) AS item_name,
+                      COALESCE(d.id,s.id) AS item_id, d.type AS pest_type,
                       i.created_at, CASE
                           WHEN p.id IS NOT NULL THEN 'articles'
                           WHEN d.type='pest' THEN 'pests'
                           WHEN d.type='disease' THEN 'diseases'
+                          WHEN s.id IS NOT NULL THEN 'symptoms'
                           ELSE 'unassigned'
                       END AS section_type
                FROM images i
                LEFT JOIN posts p ON p.id=i.post_id
-               LEFT JOIN pests d ON d.id=i.pest_id";
+               LEFT JOIN pests d ON d.id=i.pest_id
+               LEFT JOIN symptoms s ON s.id=i.symptom_id";
 
-$counts = ['all' => 0, 'articles' => 0, 'pests' => 0, 'diseases' => 0, 'unassigned' => 0];
+$counts = ['all' => 0, 'articles' => 0, 'pests' => 0, 'diseases' => 0, 'symptoms' => 0, 'unassigned' => 0];
 $countRows = q("SELECT section_type,COUNT(*) AS total FROM ($librarySql) AS library GROUP BY section_type")->fetchAll();
 foreach ($countRows as $countRow) {
     $counts[$countRow['section_type']] = (int)$countRow['total'];
 }
-$counts['all'] = array_sum([$counts['articles'], $counts['pests'], $counts['diseases'], $counts['unassigned']]);
+$counts['all'] = array_sum([$counts['articles'], $counts['pests'], $counts['diseases'], $counts['symptoms'], $counts['unassigned']]);
 
 $section = $filters[$filter]['section'];
 $total = $filter === 'all' ? $counts['all'] : $counts[$section];
@@ -123,9 +133,11 @@ require __DIR__ . '/../includes/admin_header.php';
       <?php elseif ($im['section_type'] === 'articles'): ?>
         <span class="badge text-bg-secondary mb-1">Ảnh bài viết</span><br>Bài: <a href="<?= url('admin/post_edit.php?id=' . (int)$im['pid']) ?>"><?= e(excerpt($im['post_title'], 30)) ?></a>
       <?php elseif ($im['section_type'] === 'pests' || $im['section_type'] === 'diseases'): ?>
-        <span class="badge <?= $im['section_type'] === 'pests' ? 'text-bg-warning' : 'text-bg-danger' ?> mb-1"><?= $im['section_type'] === 'pests' ? 'Sâu hại' : 'Bệnh' ?></span><br><?= e($im['section_type'] === 'pests' ? 'Sâu hại: ' : 'Bệnh: ') ?><a href="<?= url('admin/pest_edit.php?id=' . (int)$im['did']) ?>"><?= e(excerpt($im['pest_name'], 30)) ?></a>
+        <span class="badge <?= $im['section_type'] === 'pests' ? 'text-bg-warning' : 'text-bg-danger' ?> mb-1"><?= $im['section_type'] === 'pests' ? 'Sâu hại' : 'Bệnh' ?></span><br><?= e($im['section_type'] === 'pests' ? 'Sâu hại: ' : 'Bệnh: ') ?><a href="<?= url('admin/pest_edit.php?id=' . (int)$im['item_id']) ?>"><?= e(excerpt($im['item_name'], 30)) ?></a>
+      <?php elseif ($im['section_type'] === 'symptoms'): ?>
+        <span class="badge text-bg-info mb-1">Triệu chứng</span><br>Triệu chứng: <a href="<?= url('admin/symptoms.php?edit=' . (int)$im['item_id']) ?>"><?= e(excerpt($im['item_name'], 30)) ?></a>
       <?php else: ?>
-        <span class="badge text-bg-light mb-1">Chưa gắn</span><br><span class="text-muted">Chưa gắn với bài viết hoặc hồ sơ sâu bệnh.</span>
+        <span class="badge text-bg-light mb-1">Chưa gắn</span><br><span class="text-muted">Chưa gắn với bài viết, sâu bệnh hoặc triệu chứng.</span>
       <?php endif; ?>
       <form method="post" class="mt-2" data-confirm="<?= $im['image_kind'] === 'thumbnail' ? 'Gỡ ảnh đại diện khỏi bài viết?' : 'Xóa ảnh này?' ?>">
         <?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="type" value="<?= e($filter) ?>"><input type="hidden" name="page" value="<?= (int)$page ?>"><input type="hidden" name="image_kind" value="<?= e($im['image_kind']) ?>"><input type="hidden" name="id" value="<?= (int)$im['image_id'] ?>">
