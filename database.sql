@@ -367,7 +367,94 @@ INSERT IGNORE INTO forum_categories (slug, name, description, sort_order) VALUES
   ('nhat-ky-vuon-thu-hoach', 'Nhật ký vườn & thu hoạch', 'Kể chuyện khu vườn, mùa vụ và kết quả thu hoạch.', 6),
   ('trong-chau-ban-cong', 'Trồng chậu & ban công', 'Kinh nghiệm trồng cà chua tại nhà, sân thượng và ban công.', 7);
 
+-- 15. Nội dung mẫu cho bài viết, sâu bệnh và triệu chứng
 
+-- DỮ LIỆU MẪU để chạy thử website. Nhập sau database.sql.
+-- Bảng sâu bệnh được chuyển từ bang-tra-cuu-tong-hop-sau-benh-ca-chua-v2.docx; nguồn được lưu theo từng bản ghi.
+-- Khuyến cáo thuốc trong tài liệu được giữ nguyên, cần đối chiếu nhãn đăng ký tại địa phương trước khi áp dụng.
+-- Bài viết hướng dẫn mẫu. Có thể import lặp lại; slug được dùng để cập nhật bài đã có.
+INSERT INTO posts (category_id, growth_stage_id, author_id, title, slug, summary, content, source, status)
+SELECT c.id, NULL, NULL,
+  'Chọn giống cà chua phù hợp với khu vườn',
+  'chon-giong-ca-chua-phu-hop-khu-vuon',
+  'So sánh năm nhóm giống đang được hệ thống hỗ trợ theo mục đích và điều kiện trồng.',
+  '## Xác định nhu cầu trước khi chọn giống\n- Cà chua Savior (VT3): đại diện nhóm sản xuất đại trà và phổ thông.\n- Cà chua CVR9: đại diện nhóm nội địa kháng đa bệnh, hướng tới nông nghiệp sạch và IPM.\n- Cà chua bi Cherry NT10: đại diện nhóm nhà màng và ăn tươi.\n- Cà chua Beef: đại diện phân khúc cao cấp và quả to.\n- Cà chua Trang Nông TN30 hoặc TN24: đại diện nhóm linh hoạt vùng miền, dễ trồng quanh năm.\n\n## Kiểm tra trước khi gieo\n- Đọc thông tin trên bao bì hạt giống và chọn giống phù hợp mùa vụ, nơi trồng, mục đích sử dụng.\n- Ghi lại tên giống và ngày gieo để theo dõi kết quả qua từng vụ.\n- Nếu chưa chắc điều kiện vườn phù hợp, hãy thử trên diện tích nhỏ trước.',
+  'Nội dung minh họa nội bộ; đối chiếu thông tin trên bao bì giống và khuyến cáo địa phương.',
+  'published'
+FROM categories c WHERE c.slug = 'gioi-thieu-giong'
+ON DUPLICATE KEY UPDATE category_id=VALUES(category_id), growth_stage_id=VALUES(growth_stage_id), title=VALUES(title), summary=VALUES(summary), content=VALUES(content), source=VALUES(source), status=VALUES(status);
+
+INSERT INTO posts (category_id, growth_stage_id, author_id, title, slug, summary, content, source, status)
+SELECT c.id, s.id, NULL,
+  'Chuẩn bị đất và giá thể trước khi trồng cà chua',
+  'chuan-bi-dat-va-gia-the-trong-ca-chua',
+  'Các bước kiểm tra khu trồng, thoát nước và vệ sinh vật liệu trước khi bắt đầu vụ mới.',
+  '## Chọn vị trí trồng\nCà chua cần nơi có ánh sáng phù hợp và thoát nước tốt. Tránh vị trí đọng nước sau mưa hoặc tưới.\n\n## Chuẩn bị đất hoặc giá thể\n- Dọn tàn dư cây trồng và cỏ dại; dùng dụng cụ sạch.\n- Làm đất tơi vừa phải, bổ sung vật liệu hữu cơ đã hoai mục nếu có nguồn bảo đảm.\n- Với chậu hoặc nhà màng, dùng giá thể sạch, thoát nước và có lỗ thoát ở đáy.\n- Làm ẩm đất trước khi trồng, không để đất sũng nước.\n\n## Ghi chép\nGhi lại loại đất hoặc giá thể, ngày chuẩn bị và nguồn vật liệu để so sánh giữa các vụ.',
+  'Nội dung minh họa nội bộ; điều chỉnh theo điều kiện đất, nguồn nước và hướng dẫn khuyến nông địa phương.',
+  'published'
+FROM categories c JOIN growth_stages s ON s.slug = 'chuan-bi-dat'
+WHERE c.slug = 'chuan-bi-dat'
+ON DUPLICATE KEY UPDATE category_id=VALUES(category_id), growth_stage_id=VALUES(growth_stage_id), title=VALUES(title), summary=VALUES(summary), content=VALUES(content), source=VALUES(source), status=VALUES(status);
+
+INSERT INTO posts (category_id, growth_stage_id, author_id, title, slug, summary, content, source, status)
+SELECT c.id, s.id, NULL,
+  'Gieo hạt và chăm sóc cây cà chua con',
+  'gieo-hat-cham-soc-cay-ca-chua-con',
+  'Hướng dẫn minh họa cách gieo hạt, giữ ẩm và theo dõi cây con trước khi chuyển trồng.',
+  '## Gieo hạt\n- Dùng khay hoặc bầu sạch có lỗ thoát nước và giá thể ẩm đều.\n- Gieo theo hướng dẫn trên bao bì hạt; phủ một lớp giá thể mỏng.\n- Đặt khay ở nơi sáng, thông thoáng và tránh mưa lớn trực tiếp.\n\n## Chăm sóc cây con\n- Kiểm tra độ ẩm mỗi ngày; tưới nhẹ khi bề mặt bắt đầu khô.\n- Không để khay ngâm trong nước hoặc cây chen chúc kéo dài.\n- Loại bỏ cây yếu, cây có dấu hiệu bất thường và vệ sinh dụng cụ.\n\n## Trước khi chuyển trồng\nChọn cây khỏe, thân đứng vững và có lá thật. Làm quen cây với điều kiện ngoài vườn từ từ, tránh chuyển cây đang héo hoặc bị úng.',
+  'Nội dung minh họa nội bộ; thời gian nảy mầm và cách xử lý hạt tùy giống, xem hướng dẫn của nhà cung cấp.',
+  'published'
+FROM categories c JOIN growth_stages s ON s.slug = 'gieo-uom'
+WHERE c.slug = 'gieo-hat-uom-cay'
+ON DUPLICATE KEY UPDATE category_id=VALUES(category_id), growth_stage_id=VALUES(growth_stage_id), title=VALUES(title), summary=VALUES(summary), content=VALUES(content), source=VALUES(source), status=VALUES(status);
+
+INSERT INTO posts (category_id, growth_stage_id, author_id, title, slug, summary, content, source, status)
+SELECT c.id, s.id, NULL,
+  'Trồng cây con, làm giàn và tỉa cành cà chua',
+  'trong-cay-con-lam-gian-tia-canh-ca-chua',
+  'Những việc cần theo dõi trong thời gian cây bén rễ và bắt đầu phát triển ở vị trí trồng chính.',
+  '## Chuyển cây ra vị trí trồng\n- Chọn thời điểm mát trong ngày và tưới ẩm bầu trước khi trồng.\n- Đặt cây thẳng, lấp đất quanh bầu vừa chắc và tưới nhẹ sau khi trồng.\n- Theo dõi cây trong vài ngày đầu; che nắng tạm thời nếu cây bị héo do thay đổi môi trường.\n\n## Làm giàn và tỉa cành\n- Chuẩn bị cọc hoặc giàn chắc chắn trước khi cây lớn.\n- Buộc thân bằng dây mềm, tránh siết làm tổn thương thân.\n- Tỉa lá già sát đất và cành yếu bằng dụng cụ sạch; cách tạo tán tùy giống và cách canh tác.\n\n## Quan sát\nGhi lại cây bị héo, gãy hoặc có đốm lạ để kiểm tra nguyên nhân sớm.',
+  'Nội dung minh họa nội bộ; mật độ trồng và cách tạo tán tùy giống, phương thức canh tác.',
+  'published'
+FROM categories c JOIN growth_stages s ON s.slug = 'cay-con'
+WHERE c.slug = 'trong-lam-gian-tia-canh'
+ON DUPLICATE KEY UPDATE category_id=VALUES(category_id), growth_stage_id=VALUES(growth_stage_id), title=VALUES(title), summary=VALUES(summary), content=VALUES(content), source=VALUES(source), status=VALUES(status);
+
+INSERT INTO posts (category_id, growth_stage_id, author_id, title, slug, summary, content, source, status)
+SELECT c.id, s.id, NULL,
+  'Theo dõi nước và dinh dưỡng khi cà chua ra hoa, đậu quả',
+  'theo-doi-nuoc-dinh-duong-ca-chua-ra-hoa-dau-qua',
+  'Gợi ý ghi chép độ ẩm, thời tiết và biểu hiện cây trong giai đoạn ra hoa, đậu quả.',
+  '## Tưới nước ổn định\n- Kiểm tra đất trước khi tưới; giữ ẩm phù hợp, tránh để khô kiệt rồi tưới quá nhiều cùng lúc.\n- Ưu tiên tưới vào gốc, hạn chế làm ướt lá kéo dài.\n- Đảm bảo nước thừa thoát được khỏi luống hoặc chậu.\n\n## Theo dõi dinh dưỡng\n- Dùng phân bón theo nhãn sản phẩm và hướng dẫn tại địa phương.\n- Không tự ý tăng liều khi cây sinh trưởng chậm; hãy kiểm tra nước tưới, rễ, ánh sáng và dấu hiệu sâu bệnh trước.\n- Ghi ngày bón, loại sản phẩm và phản ứng của cây.\n\n## Khi hoa rụng hoặc quả non phát triển kém\nGhi lại nhiệt độ, độ ẩm, chế độ tưới và tình trạng cây để tìm nguyên nhân; hỏi cán bộ khuyến nông khi vấn đề lan rộng.',
+  'Nội dung minh họa nội bộ; luôn làm theo nhãn phân bón và khuyến cáo tại địa phương.',
+  'published'
+FROM categories c JOIN growth_stages s ON s.slug = 'ra-hoa-dau-qua'
+WHERE c.slug = 'tuoi-nuoc-bon-phan'
+ON DUPLICATE KEY UPDATE category_id=VALUES(category_id), growth_stage_id=VALUES(growth_stage_id), title=VALUES(title), summary=VALUES(summary), content=VALUES(content), source=VALUES(source), status=VALUES(status);
+
+INSERT INTO posts (category_id, growth_stage_id, author_id, title, slug, summary, content, source, status)
+SELECT c.id, s.id, NULL,
+  'Theo dõi sâu bệnh cà chua theo hướng IPM',
+  'theo-doi-sau-benh-ca-chua-ipm',
+  'Mẫu quy trình quan sát, ghi nhận và ưu tiên biện pháp phòng ngừa trong vườn cà chua.',
+  '## Kiểm tra vườn định kỳ\n- Quan sát cả mặt trên và mặt dưới lá, thân, hoa và quả.\n- Ghi ngày phát hiện, vị trí, số cây bị ảnh hưởng và diễn biến sau đó.\n- Chụp ảnh để so sánh các lần kiểm tra; không kết luận chỉ từ một dấu hiệu đơn lẻ.\n\n## Ưu tiên phòng ngừa\n- Vệ sinh dụng cụ, dọn cây bệnh và tàn dư phù hợp.\n- Giữ vườn thông thoáng, tưới vào gốc và kiểm tra cây giống trước khi trồng.\n- Bảo vệ sinh vật có ích và luân canh khi điều kiện cho phép.\n\n## Khi cần xử lý\nXác định đúng đối tượng gây hại trước khi chọn biện pháp. Nếu cân nhắc thuốc bảo vệ thực vật, chỉ dùng sản phẩm được phép cho cây trồng và đối tượng đó, theo đúng nhãn và quy định địa phương; hỏi cán bộ chuyên môn khi chưa rõ.',
+  'Nội dung minh họa nội bộ; cần xác định đúng đối tượng gây hại và tuân thủ quy định địa phương.',
+  'published'
+FROM categories c JOIN growth_stages s ON s.slug = 'sinh-truong'
+WHERE c.slug = 'sau-benh-hai'
+ON DUPLICATE KEY UPDATE category_id=VALUES(category_id), growth_stage_id=VALUES(growth_stage_id), title=VALUES(title), summary=VALUES(summary), content=VALUES(content), source=VALUES(source), status=VALUES(status);
+
+INSERT INTO posts (category_id, growth_stage_id, author_id, title, slug, summary, content, source, status)
+SELECT c.id, s.id, NULL,
+  'Thu hoạch và bảo quản cà chua sau khi hái',
+  'thu-hoach-bao-quan-ca-chua-sau-khi-hai',
+  'Cách nhận biết độ chín phù hợp mục đích sử dụng và giữ quả sạch, nguyên vẹn sau thu hoạch.',
+  '## Thu hoạch\n- Chọn quả đạt độ chín phù hợp với nhu cầu ăn tươi, vận chuyển hoặc chế biến.\n- Dùng tay sạch hoặc kéo sạch, tránh giật làm gãy cành.\n- Loại riêng quả dập, nứt hoặc có dấu hiệu thối.\n\n## Sau khi hái\n- Xếp quả nhẹ tay vào khay sạch, tránh nắng trực tiếp và nơi ẩm đọng.\n- Không rửa quả trước khi cất nếu chưa làm khô hoàn toàn.\n- Kiểm tra và loại bỏ quả hư để hạn chế ảnh hưởng các quả khác.\n\n## Ghi chép vụ trồng\nGhi ngày thu đầu tiên, thời gian thu và lượng quả để rút kinh nghiệm cho vụ tiếp theo.',
+  'Nội dung minh họa nội bộ; thời điểm thu hoạch thay đổi theo giống và mục đích sử dụng.',
+  'published'
+FROM categories c JOIN growth_stages s ON s.slug = 'thu-hoach'
+WHERE c.slug = 'thu-hoach-bao-quan'
+ON DUPLICATE KEY UPDATE category_id=VALUES(category_id), growth_stage_id=VALUES(growth_stage_id), title=VALUES(title), summary=VALUES(summary), content=VALUES(content), source=VALUES(source), status=VALUES(status);
 
 -- Xóa các bản ghi sâu bệnh mẫu cũ trước khi nạp bộ dữ liệu hiện tại.
 DELETE FROM pests WHERE slug IN (
