@@ -10,6 +10,12 @@ function simple_crud(array $cfg)
     if (!in_array($table, ['categories', 'growth_stages', 'symptoms'], true)) {
         throw new InvalidArgumentException('table');
     }
+    $imageUpload = !empty($cfg['image_upload']);
+    if ($imageUpload && !q("SHOW COLUMNS FROM images LIKE 'symptom_id'")->fetch()) {
+        q("ALTER TABLE images ADD COLUMN symptom_id INT UNSIGNED NULL,
+           ADD KEY idx_images_symptom (symptom_id),
+           ADD CONSTRAINT fk_images_symptom FOREIGN KEY (symptom_id) REFERENCES symptoms(id) ON DELETE CASCADE");
+    }
     $fields = $cfg['fields'];
     $editId = (int)($_GET['edit'] ?? 0);
     $errors = [];
@@ -46,7 +52,11 @@ function simple_crud(array $cfg)
         $action = $_POST['action'] ?? 'save';
         if ($action === 'delete') {
             try {
+                $imageFiles = $imageUpload ? q("SELECT file_path FROM images WHERE symptom_id = ?", [(int)$_POST['id']])->fetchAll(PDO::FETCH_COLUMN) : [];
                 q("DELETE FROM $table WHERE id = ?", [(int)$_POST['id']]);
+                foreach ($imageFiles as $imageFile) {
+                    delete_image_file_if_unused($imageFile);
+                }
                 flash('success', 'Đã xóa.');
             } catch (PDOException $ex) {
                 flash('error', $cfg['in_use_msg'] ?? 'Không xóa được vì đang được sử dụng.');
@@ -55,7 +65,11 @@ function simple_crud(array $cfg)
         }
         if ($action === 'delete_all') {
             try {
+                $imageFiles = $imageUpload ? q("SELECT file_path FROM images WHERE symptom_id IS NOT NULL")->fetchAll(PDO::FETCH_COLUMN) : [];
                 $deleted = q("DELETE FROM $table")->rowCount();
+                foreach ($imageFiles as $imageFile) {
+                    delete_image_file_if_unused($imageFile);
+                }
                 flash($deleted ? 'success' : 'info', $deleted ? 'Đã xóa tất cả mục.' : 'Không có mục nào để xóa.');
             } catch (PDOException $ex) {
                 flash('error', $cfg['in_use_msg'] ?? 'Không xóa được vì đang có mục được sử dụng.');
@@ -87,6 +101,23 @@ function simple_crud(array $cfg)
         }
         if (!empty($cfg['unique_name']) && !$errors && q("SELECT id FROM $table WHERE name = ? AND id <> ?", [$data['name'], $editId])->fetch()) {
             $errors[] = 'Tên này đã tồn tại.';
+        }
+        $uploadedImages = [];
+        if (!$errors && $imageUpload) {
+            try {
+                foreach (normalize_files($_FILES['images'] ?? []) as $file) {
+                    if ($file['error'] === UPLOAD_ERR_NO_FILE) {
+                        continue;
+                    }
+                    $uploadedImages[] = save_uploaded_image($file);
+                }
+            } catch (Throwable $ex) {
+                foreach ($uploadedImages as $uploadedImage) {
+                    delete_image_file($uploadedImage);
+                }
+                $uploadedImages = [];
+                $errors[] = $ex->getMessage();
+            }
         }
         if (!$errors) {
             $vals = [];
@@ -128,10 +159,30 @@ function simple_crud(array $cfg)
                         );
                     }
                 }
+                foreach ($uploadedImages as $uploadedImage) {
+                    q("INSERT INTO images (file_path, alt_text, symptom_id, uploaded_by) VALUES (?,?,?,?)",
+                        [$uploadedImage, $data['name'], $savedId, current_admin()['id']]);
+                }
+                $removedImages = [];
+                if ($imageUpload && $row) {
+                    foreach (array_unique(array_map('intval', (array)($_POST['delete_images'] ?? []))) as $imageId) {
+                        $imageFile = q("SELECT file_path FROM images WHERE id = ? AND symptom_id = ?", [$imageId, $savedId])->fetchColumn();
+                        if ($imageFile) {
+                            q("DELETE FROM images WHERE id = ? AND symptom_id = ?", [$imageId, $savedId]);
+                            $removedImages[] = $imageFile;
+                        }
+                    }
+                }
                 $pdo->commit();
             } catch (Throwable $ex) {
                 $pdo->rollBack();
+                foreach ($uploadedImages as $uploadedImage) {
+                    delete_image_file($uploadedImage);
+                }
                 throw $ex;
+            }
+            foreach ($removedImages ?? [] as $removedImage) {
+                delete_image_file_if_unused($removedImage);
             }
             flash('success', $row ? 'Đã cập nhật.' : 'Đã thêm.');
             redirect($cfg['self']);
@@ -157,7 +208,7 @@ function simple_crud(array $cfg)
     <div class="row g-4">
       <div class="col-lg-4"><div class="card"><div class="card-header fw-semibold"><?= $row ? 'Sửa' : 'Thêm mới' ?></div><div class="card-body">
         <?php foreach ($errors as $er): ?><div class="alert alert-danger py-2"><?= e($er) ?></div><?php endforeach; ?>
-        <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="save">
+        <form method="post" <?= $imageUpload ? 'enctype="multipart/form-data"' : '' ?>><?= csrf_field() ?><input type="hidden" name="action" value="save">
           <?php foreach ($fields as $k => $f): $t = $f['type'] ?? 'text'; ?>
             <div class="mb-3"><label class="form-label fw-semibold" <?= $t !== 'checkboxes' ? 'for="f_' . e($k) . '"' : '' ?>><?= e($f['label']) ?><?= !empty($f['required']) ? ' *' : '' ?></label>
               <?php if ($t === 'textarea'): ?><textarea class="form-control" id="f_<?= e($k) ?>" name="<?= e($k) ?>" rows="3"><?= e($data[$k]) ?></textarea>
@@ -172,6 +223,17 @@ function simple_crud(array $cfg)
               <?php else: ?><input class="form-control" id="f_<?= e($k) ?>" type="<?= $t === 'number' ? 'number' : 'text' ?>" name="<?= e($k) ?>" value="<?= e($data[$k]) ?>" <?= !empty($f['required']) ? 'required' : '' ?>><?php endif; ?>
             </div>
           <?php endforeach; ?>
+          <?php if ($imageUpload): $currentImages = $row ? q("SELECT * FROM images WHERE symptom_id = ? ORDER BY id", [$editId])->fetchAll() : []; ?>
+            <div class="mb-3"><label class="form-label fw-semibold" for="symptom-images">Ảnh minh họa</label>
+              <input class="form-control" type="file" id="symptom-images" name="images[]" accept="image/jpeg,image/png,image/gif,image/webp" multiple data-preview="#symptom-image-preview">
+              <div class="form-text">JPG, PNG, GIF hoặc WEBP. Tối đa <?= round(config()['upload_max_bytes'] / 1048576, 1) ?> MB mỗi ảnh.</div>
+              <div id="symptom-image-preview" class="mt-2"></div>
+              <?php if ($currentImages): ?><div class="row g-2 mt-2"><?php foreach ($currentImages as $image): ?><div class="col-6"><div class="border rounded p-2 h-100">
+                <img class="img-fluid rounded mb-2" style="width:100%;height:110px;object-fit:cover" src="<?= e(upload_url($image['file_path'])) ?>" alt="">
+                <div class="form-check"><input class="form-check-input" type="checkbox" name="delete_images[]" value="<?= (int)$image['id'] ?>" id="delete-symptom-image-<?= (int)$image['id'] ?>"><label class="form-check-label small" for="delete-symptom-image-<?= (int)$image['id'] ?>">Xóa ảnh</label></div>
+              </div></div><?php endforeach; ?></div><?php endif; ?>
+            </div>
+          <?php endif; ?>
           <button class="btn btn-danger"><?= $row ? 'Cập nhật' : 'Thêm' ?></button>
           <?php if ($row): ?><a class="btn btn-outline-secondary" href="<?= url($cfg['self']) ?>">Hủy</a><?php endif; ?>
         </form></div></div></div>

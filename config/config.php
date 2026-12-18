@@ -7,5 +7,5 @@ return [
     'db_pass' => '',
     'base_url' => '/tomato-guide',   // đổi theo thư mục htdocs của bạn
     'upload_dir' => __DIR__ . '/../uploads/',
-    'upload_max_bytes' => 2 * 1024 * 1024,
+    'upload_max_bytes' => 10 * 1024 * 1024,
 ];

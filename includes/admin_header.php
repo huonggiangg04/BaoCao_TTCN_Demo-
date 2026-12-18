@@ -19,8 +19,8 @@ $menu = ['dash' => ['Tổng quan', 'admin/index.php'], 'posts' => ['Bài viết'
   <link rel="stylesheet" href="<?= url('assets/css/style.css') ?>">
 </head>
 <body class="admin-body">
-<nav class="navbar navbar-expand-lg navbar-dark admin-nav">
-  <div class="container-fluid">
+<nav class="navbar navbar-expand-xl navbar-dark admin-nav">
+  <div class="container-fluid px-3 px-lg-4">
     <a class="navbar-brand fw-bold" href="<?= url('admin/index.php') ?>">⚙️ Quản trị</a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNav" aria-label="Mở menu">
       <span class="navbar-toggler-icon"></span>
@@ -38,5 +38,5 @@ $menu = ['dash' => ['Tổng quan', 'admin/index.php'], 'posts' => ['Bài viết'
     </div>
   </div>
 </nav>
-<main class="container-fluid py-4 px-lg-4">
+<main class="admin-main container-fluid py-4 px-3 px-lg-4">
 <?= flash_render() ?>

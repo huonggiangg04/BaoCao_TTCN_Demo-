@@ -41,13 +41,8 @@ $orderSql = $sort === 'new'
     ? 't.is_pinned DESC,t.created_at DESC,t.id DESC'
     : 't.is_pinned DESC,COALESCE((SELECT MAX(fr.created_at) FROM forum_replies fr WHERE fr.thread_id=t.id),t.created_at) DESC,t.id DESC';
 $threads = q("SELECT t.id,t.category_id,t.title,t.created_at,t.is_pinned,t.view_count,c.name AS category_name,
-                     u.id AS author_id,u.full_name AS author_name,
-                     (SELECT COUNT(*) FROM forum_replies rc WHERE rc.thread_id=t.id) AS reply_count,
-                     (SELECT ur.id FROM forum_replies rr JOIN users ur ON ur.id=rr.user_id
-                       WHERE rr.thread_id=t.id ORDER BY rr.created_at DESC,rr.id DESC LIMIT 1) AS last_user_id,
-                     (SELECT ur.full_name FROM forum_replies rr JOIN users ur ON ur.id=rr.user_id
-                       WHERE rr.thread_id=t.id ORDER BY rr.created_at DESC,rr.id DESC LIMIT 1) AS last_user,
-                     COALESCE((SELECT MAX(ra.created_at) FROM forum_replies ra WHERE ra.thread_id=t.id),t.created_at) AS last_activity
+                     u.id AS author_id,u.full_name AS author_name,u.avatar_path AS author_avatar,
+                     (SELECT COUNT(*) FROM forum_replies rc WHERE rc.thread_id=t.id) AS reply_count
               FROM forum_threads t
               JOIN forum_categories c ON c.id=t.category_id
               JOIN users u ON u.id=t.user_id
@@ -115,7 +110,10 @@ require __DIR__ . '/../includes/header.php';
     <div class="forum-thread-list">
       <?php foreach ($threads as $thread): ?>
         <article class="forum-thread-row">
-          <div class="forum-thread-avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($thread['author_name'], 0, 1, 'UTF-8'), 'UTF-8')) ?></div>
+          <a class="forum-thread-avatar forum-profile-avatar" href="<?= e(url('public/community_profile.php?id=' . (int)$thread['author_id'])) ?>" aria-label="Xem hồ sơ của <?= e($thread['author_name']) ?>">
+            <?php if (!empty($thread['author_avatar'])): ?><img src="<?= e(upload_url($thread['author_avatar'])) ?>" alt="Ảnh đại diện của <?= e($thread['author_name']) ?>" loading="lazy">
+            <?php else: ?><?= e(mb_strtoupper(mb_substr($thread['author_name'], 0, 1, 'UTF-8'), 'UTF-8')) ?><?php endif; ?>
+          </a>
           <div class="forum-thread-main">
             <div class="forum-thread-meta"><a class="forum-category-tag" href="<?= url('public/community.php?category=' . (int)$thread['category_id']) ?>"><?= e($thread['category_name']) ?></a><?php if ($thread['is_pinned']): ?><span class="forum-pin">Ghim</span><?php endif; ?></div>
             <h3><a href="<?= url('public/community_thread.php?id=' . (int)$thread['id']) ?>"><?= e($thread['title']) ?></a></h3>
@@ -123,7 +121,6 @@ require __DIR__ . '/../includes/header.php';
           </div>
           <div class="forum-thread-count"><strong><?= (int)$thread['reply_count'] ?></strong><span>trả lời</span></div>
           <div class="forum-thread-views"><strong><?= (int)$thread['view_count'] ?></strong><span>lượt xem</span></div>
-          <div class="forum-thread-latest"><span><a class="forum-profile-link" href="<?= e(url('public/community_profile.php?id=' . (int)($thread['last_user_id'] ?: $thread['author_id']))) ?>"><?= e($thread['last_user'] ?: $thread['author_name']) ?></a></span><small><?= e(fmt_date($thread['last_activity'])) ?></small></div>
         </article>
       <?php endforeach; ?>
     </div>

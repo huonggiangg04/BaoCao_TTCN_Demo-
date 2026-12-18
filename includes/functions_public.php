@@ -19,12 +19,20 @@ function get_stages()
 }
 function get_symptoms()
 {
+    static $imageSchemaReady = false;
+    if (!$imageSchemaReady && !q("SHOW COLUMNS FROM images LIKE 'symptom_id'")->fetch()) {
+        q("ALTER TABLE images ADD COLUMN symptom_id INT UNSIGNED NULL,
+           ADD KEY idx_images_symptom (symptom_id),
+           ADD CONSTRAINT fk_images_symptom FOREIGN KEY (symptom_id) REFERENCES symptoms(id) ON DELETE CASCADE");
+    }
+    $imageSchemaReady = true;
     $rows = q("SELECT s.id, s.name, s.description,
                       COALESCE(GROUP_CONCAT(DISTINCT sb.body_part ORDER BY FIELD(sb.body_part,'leaf','stem','flower','fruit','root','whole_plant') SEPARATOR ','), s.body_part) AS body_parts,
                       COALESCE(MIN(FIELD(sb.body_part,'leaf','stem','flower','fruit','root','whole_plant')),
                                FIELD(s.body_part,'leaf','stem','flower','fruit','root','whole_plant')) AS part_order,
-                      (SELECT i.file_path FROM pest_symptoms ps JOIN images i ON i.pest_id=ps.pest_id
-                       WHERE ps.symptom_id=s.id ORDER BY i.id LIMIT 1) AS image_path
+                      COALESCE((SELECT si.file_path FROM images si WHERE si.symptom_id=s.id ORDER BY si.id LIMIT 1),
+                       (SELECT i.file_path FROM pest_symptoms ps JOIN images i ON i.pest_id=ps.pest_id
+                        WHERE ps.symptom_id=s.id ORDER BY i.id LIMIT 1)) AS image_path
                FROM symptoms s LEFT JOIN symptom_body_parts sb ON sb.symptom_id = s.id
                GROUP BY s.id
                ORDER BY part_order, s.name")->fetchAll();

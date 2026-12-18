@@ -199,7 +199,7 @@ require __DIR__ . '/../includes/admin_header.php';
       <label class="form-label fw-semibold" for="images">Ảnh trong bài viết</label>
       <input class="form-control" type="file" id="images" name="images[]" accept="image/*" multiple data-preview="#imagesPrev">
       <div id="imagesPrev" class="mt-2"></div>
-      <div class="form-text">Có thể chọn nhiều ảnh. Ảnh sẽ xuất hiện trong bài viết và thư viện quản trị sau khi lưu.</div>
+      <div class="form-text">Có thể chọn nhiều ảnh, tối đa <?= round(config()['upload_max_bytes'] / 1048576, 1) ?> MB mỗi ảnh. Ảnh sẽ xuất hiện trong bài viết và thư viện quản trị sau khi lưu.</div>
       <?php if ($images): ?><div class="row g-2 mt-2">
         <?php foreach ($images as $image): ?><div class="col-6"><div class="border rounded p-2 h-100">
           <img class="img-fluid rounded mb-2" style="width:100%;height:110px;object-fit:cover" src="<?= e(upload_url($image['file_path'])) ?>" alt="">

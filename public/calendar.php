@@ -26,14 +26,20 @@ if (!is_logged_in()) {
 }
 
 $user = current_user();
+$stageOverrideColumn = q("SHOW COLUMNS FROM garden_plans LIKE 'stage_override'")->fetch();
+if ($stageOverrideColumn && strpos($stageOverrideColumn['Type'], "'soil_prep'") === false) {
+    q("ALTER TABLE garden_plans MODIFY stage_override ENUM('soil_prep','nursery','vegetative','flowering','fruiting','harvest') NULL");
+}
 $userId = (int)$user['id'];
 $page_title = 'Khu vườn của tôi';
 $active = 'calendar';
 $error = '';
 $validRegions = ['north', 'central', 'south', 'highlands', 'unspecified'];
 $validMethods = ['field', 'greenhouse', 'pot'];
-$validStages = ['nursery', 'vegetative', 'flowering', 'fruiting', 'harvest'];
+$validStages = ['soil_prep', 'nursery', 'vegetative', 'flowering', 'fruiting', 'harvest'];
 $taskTemplates = [
+    ['key' => 'soil-prep', 'day' => -14, 'title' => 'Chuẩn bị đất và luống trồng', 'note' => 'Dọn tàn dư vụ trước, làm đất tơi và thoát nước; bổ sung vật liệu hữu cơ đã hoai mục hoặc giá thể sạch phù hợp.'],
+    ['key' => 'soil-check', 'day' => -3, 'title' => 'Kiểm tra đất hoặc giá thể', 'note' => 'Kiểm tra khả năng thoát nước và độ ẩm trước khi gieo; không để đất sũng nước.'],
     ['key' => 'sow', 'day' => 0, 'title' => 'Gieo hạt', 'note' => 'Dùng khay hoặc bầu có thoát nước; giữ ẩm nhẹ, tránh để giá thể sũng nước.'],
     ['key' => 'germination', 'day' => 7, 'title' => 'Kiểm tra hạt nảy mầm', 'note' => 'Đặt cây con nơi sáng, tưới nhẹ và theo dõi cây lên không đều.'],
     ['key' => 'true-leaves', 'day' => 14, 'title' => 'Kiểm tra lá thật và cây con', 'note' => 'Tỉa cây quá dày; kiểm tra mặt dưới lá và gốc cây.'],
@@ -83,7 +89,7 @@ function garden_owned_plan($planId, $userId)
 }
 function garden_stage_label($stage)
 {
-    $labels = ['nursery' => 'Ươm cây con', 'vegetative' => 'Sinh trưởng thân lá', 'flowering' => 'Ra hoa', 'fruiting' => 'Đậu quả', 'harvest' => 'Thu hoạch'];
+    $labels = ['soil_prep' => 'Chuẩn bị đất', 'nursery' => 'Ươm cây con', 'vegetative' => 'Sinh trưởng thân lá', 'flowering' => 'Ra hoa', 'fruiting' => 'Đậu quả', 'harvest' => 'Thu hoạch'];
     return $labels[$stage] ?? 'Chưa xác định';
 }
 function garden_region_label($region)
@@ -229,14 +235,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $observedAt = garden_date_to_iso($_POST['observed_at'] ?? date('Y-m-d'));
         $plan = garden_owned_plan($planId, $userId);
         $pestValid = !$pestId || q('SELECT id FROM pests WHERE id=?', [$pestId])->fetch();
+        $observationStart = $plan ? ($returnPhase === 'soil_prep' ? gp_day($plan['sow_date'], -14) : $plan['sow_date']) : '';
+        $observationEnd = $plan && $returnPhase === 'soil_prep' ? gp_day($plan['sow_date'], -1) : date('Y-m-d');
         if (!$plan || $plan['status'] !== 'active' || !$pestValid) {
             $error = 'Không tìm thấy vụ hoặc hồ sơ sâu bệnh.';
         } elseif (!in_array($severity, ['low','medium','high'], true)) {
             $error = 'Mức độ theo dõi chưa hợp lệ.';
         } elseif ($observation === '' || mb_strlen($observation, 'UTF-8') > 2000) {
             $error = 'Mô tả cần có từ 1 đến 2.000 ký tự.';
-        } elseif (!garden_date_is_valid($observedAt) || $observedAt < $plan['sow_date'] || $observedAt > date('Y-m-d')) {
-            $error = 'Ngày ghi nhận cần nằm từ ngày gieo đến hôm nay.';
+        } elseif (!garden_date_is_valid($observedAt) || $observedAt < $observationStart || $observedAt > $observationEnd || $observedAt > date('Y-m-d')) {
+            $error = 'Ngày ghi nhận không hợp lệ với giai đoạn hoặc ngày gieo.';
         } else {
             q(
                 'INSERT INTO garden_observations (plan_id, user_id, pest_id, severity, observation, observed_at) VALUES (?,?,?,?,?,?)',
@@ -299,10 +307,11 @@ $averageHarvestDays = null;
 $averageYield = null;
 $observations = [];
 if ($currentPlan) {
-    $planDays = max(0, garden_days_since($currentPlan['sow_date'], $planReferenceDate));
+    $planDays = garden_days_since($currentPlan['sow_date'], $planReferenceDate);
     $harvestStartDay = gp_base_starts($currentPlan)['harvest'];
     $currentStage = gp_stage($currentPlan,$planReferenceDate);
     $stageAdviceByStage = [
+        'soil_prep' => 'Dọn tàn dư vụ trước, làm đất tơi và bảo đảm thoát nước. Dùng phân hữu cơ đã hoai mục hoặc giá thể sạch; kiểm tra độ ẩm trước khi gieo.',
         'nursery' => 'Ưu tiên cây con khỏe, giá thể thoát nước và vệ sinh khay ươm. Mốc chuyển trồng là ước tính; hãy dựa vào lá thật và sức cây.',
         'vegetative' => 'Theo dõi sinh trưởng thân lá, buộc đỡ khi cần và giữ độ ẩm ổn định. Kiểm tra mặt dưới lá định kỳ.',
         'flowering' => 'Theo dõi hoa, côn trùng và biến động ẩm; tránh để cây khô hạn rồi tưới dồn.',
@@ -324,6 +333,7 @@ if ($currentPlan) {
     $contextAdvice = $varietyAdvice . ' ' . $methodAdvice;
 
     $watchSlugsByStage = [
+        'soil_prep' => ['sau-xam','au-trung-bo-re-bo-dua','tuyen-trung-sung-re','benh-thoi-goc-moc-trang'],
         'nursery' => ['sau-xam','au-trung-bo-re-bo-dua','benh-thoi-goc-moc-trang'],
         'vegetative' => ['benh-suong-mai-som','benh-suong-mai-muon','bo-phan-trang','bo-nhay'],
         'flowering' => ['bo-tri','rep-moi','rung-hoa-sinh-ly'],
@@ -331,7 +341,7 @@ if ($currentPlan) {
         'harvest' => ['sau-duc-qua-ca-chua','thoi-dit-qua','nut-qua-xuyen-tam'],
     ];
     $phaseStarts = gp_base_starts($currentPlan);
-    $phaseSlugs = ['nursery' => 'gieo-uom', 'vegetative' => 'sinh-truong', 'flowering' => 'ra-hoa-dau-qua', 'fruiting' => 'ra-hoa-dau-qua', 'harvest' => 'thu-hoach'];
+    $phaseSlugs = ['soil_prep' => 'chuan-bi-dat', 'nursery' => 'gieo-uom', 'vegetative' => 'sinh-truong', 'flowering' => 'ra-hoa-dau-qua', 'fruiting' => 'ra-hoa-dau-qua', 'harvest' => 'thu-hoach'];
     $phaseData = [];
     $postsBySlug = [];
     $pestsBySlugs = [];
@@ -351,7 +361,7 @@ if ($currentPlan) {
     }
     // Giai đoạn theo lịch dự kiến, độc lập với giai đoạn người dùng quan sát.
     $phaseForDay = static function ($day) use ($phaseStarts) {
-        $result = 'nursery';
+        $result = array_key_first($phaseStarts);
         foreach ($phaseStarts as $phase => $start) {
             if ($day >= $start) $result = $phase;
         }
@@ -471,7 +481,6 @@ require __DIR__ . '/../includes/header.php';
     if (!in_array($requestedPhase, $validStages, true)) $requestedPhase = '';
     $openPhase = ($error !== '' && ($_POST['action'] ?? '') === 'set_stage') ? $currentStage : ($requestedPhase ?: $currentStage);
     $phaseKeys = array_keys($phaseData);
-    $sow = new DateTimeImmutable($currentPlan['sow_date']);
     $hasStarted = $currentPlan['sow_date'] <= $today;
   ?>
   <section class="garden-timeline-panel garden-phase-panel" aria-labelledby="timeline-title">
@@ -485,7 +494,7 @@ require __DIR__ . '/../includes/header.php';
       <?php foreach ($phaseData as $phase => $phaseInfo): ?>
         <a href="#phase-<?= e($phase) ?>" class="garden-phase-nav__item<?= $phase === $currentStage ? ' is-current' : '' ?>" <?= $phase === $currentStage ? 'aria-current="step"' : '' ?>>
           <span class="gp-phase-icon" aria-hidden="true"><?= gp_icons()[$phase] ?></span>
-          <strong><?= e(garden_stage_label($phase)) ?></strong><small>Ngày <?= (int)$phaseInfo['start'] ?><?= $phase === 'harvest' ? '+' : '–' . ((int)$phaseData[$phaseKeys[array_search($phase, $phaseKeys, true) + 1]]['start'] - 1) ?></small>
+          <strong><?= e(garden_stage_label($phase)) ?></strong><small><?= (int)$phaseInfo['start'] < 0 ? 'Trước ngày gieo' : 'Ngày ' . (int)$phaseInfo['start'] . ($phase === 'harvest' ? '+' : '–' . ((int)$phaseData[$phaseKeys[array_search($phase, $phaseKeys, true) + 1]]['start'] - 1)) ?></small>
         </a>
       <?php endforeach; ?>
     </nav>
@@ -494,8 +503,8 @@ require __DIR__ . '/../includes/header.php';
       $phaseIndex = array_search($phase, $phaseKeys, true);
       $nextPhase = $phaseKeys[$phaseIndex + 1] ?? null;
       $endDay = $nextPhase ? $phaseData[$nextPhase]['start'] - 1 : null;
-      $phaseStartDate = $sow->modify('+' . $phaseInfo['start'] . ' days')->format('Y-m-d');
-      $phaseEndDate = $endDay !== null ? $sow->modify('+' . $endDay . ' days')->format('Y-m-d') : null;
+      $phaseStartDate = gp_day($currentPlan['sow_date'], $phaseInfo['start']);
+      $phaseEndDate = $endDay !== null ? gp_day($currentPlan['sow_date'], $endDay) : null;
       $phaseObservationMax = $phaseEndDate ? min($today, $phaseEndDate) : $today;
       $phaseDone = count(array_intersect($completedTasks, array_column($phaseInfo['tasks'], 'key')));
       $isCurrentPhase = $phase === $currentStage;
@@ -514,14 +523,14 @@ require __DIR__ . '/../includes/header.php';
               <details class="garden-phase-tool" <?= $error !== '' && ($_POST['action'] ?? '') === 'set_stage' ? 'open' : '' ?>><summary><?= $isHistoryView ? 'Giai đoạn khi lưu' : 'Điều chỉnh giai đoạn theo quan sát' ?></summary>
                 <?php if (!$isHistoryView): ?><form method="post" class="stage-override-form"><?= csrf_field() ?><input type="hidden" name="action" value="set_stage"><input type="hidden" name="plan_id" value="<?= (int)$currentPlan['id'] ?>"><label class="visually-hidden" for="stage-override">Chỉnh giai đoạn theo quan sát</label><select class="form-select form-select-sm" id="stage-override" name="stage_override"><option value="">Tự ước tính từ ngày gieo</option><?php foreach ($validStages as $s): ?><option value="<?= e($s) ?>" <?= $currentPlan['stage_override'] === $s ? 'selected' : '' ?>><?= e(garden_stage_label($s)) ?></option><?php endforeach; ?></select><button class="btn btn-sm btn-outline-success mt-2">Cập nhật giai đoạn</button></form><?php else: ?><div class="insight-meta">Giai đoạn khi lưu: <?= e(garden_stage_label($currentPlan['stage_override'] ?: $currentStage)) ?></div><?php endif; ?>
               </details>
-              <?php if(gp_ready()&&!$isHistoryView&&$hasStarted): ?><details class="garden-phase-tool"><summary>Điều chỉnh lịch theo ngày quan sát</summary><div class="garden-phase-tool__body"><p class="gp-muted">Giữ nguyên mốc gốc và các việc đã hoàn thành. Bạn xác nhận trước khi áp dụng ngày dự kiến mới. Các mốc giai đoạn vẫn theo lịch gốc để phân nhóm nhật ký.</p><?php if($gpAdjustment): ?><p>Đang điều chỉnh <?= (int)$gpAdjustment['shift_days'] ?> ngày từ <?= e(gp_stages()[$gpAdjustment['stage']]) ?>.</p><?php endif; ?><form class="gp-schedule-form" data-gp-adjust data-sow="<?= e($currentPlan['sow_date']) ?>" data-starts="<?= e(json_encode($phaseStarts)) ?>" method="post" action="<?= e(url('public/garden_action.php')) ?>"><?= csrf_field().gp_hidden('action','adjust_schedule').gp_hidden('plan_id',$currentPlan['id']) ?><div class="gp-fields"><label>Giai đoạn vừa quan sát<select class="form-select" name="stage"><?php foreach(gp_stages() as $k=>$v): ?><option value="<?= e($k) ?>" <?= $k===$currentStage?'selected':'' ?>><?= e($v) ?></option><?php endforeach; ?></select></label><label>Ngày bắt đầu giai đoạn<input type="date" class="form-control" name="observed_date" min="<?= e($currentPlan['sow_date']) ?>" max="<?= e($today) ?>" value="<?= e($gpAdjustment['observed_date']??$today) ?>" required></label></div><p class="gp-muted mt-2" data-shift-preview></p><button class="btn btn-success" data-gp-confirm="Áp dụng lịch dự kiến điều chỉnh?">Xác nhận điều chỉnh</button></form><?= gp_form('reset_schedule',$currentPlan['id'],$phase) ?><button class="btn btn-sm btn-outline-secondary mt-2">Khôi phục lịch gốc</button></form></div></details><?php endif; ?>
+              <?php if(gp_ready()&&!$isHistoryView&&($phase==='soil_prep'?($phaseStartDate<=$today&&$today<$currentPlan['sow_date']):$hasStarted)): ?><details class="garden-phase-tool"><summary>Điều chỉnh lịch theo ngày quan sát</summary><div class="garden-phase-tool__body"><p class="gp-muted">Giữ nguyên mốc gốc và các việc đã hoàn thành. Bạn xác nhận trước khi áp dụng ngày dự kiến mới. Các mốc giai đoạn vẫn theo lịch gốc để phân nhóm nhật ký.</p><?php if($gpAdjustment): ?><p>Đang điều chỉnh <?= (int)$gpAdjustment['shift_days'] ?> ngày từ <?= e(gp_stages()[$gpAdjustment['stage']]) ?>.</p><?php endif; ?><form class="gp-schedule-form" data-gp-adjust data-sow="<?= e($currentPlan['sow_date']) ?>" data-starts="<?= e(json_encode($phaseStarts)) ?>" method="post" action="<?= e(url('public/garden_action.php')) ?>"><?= csrf_field().gp_hidden('action','adjust_schedule').gp_hidden('plan_id',$currentPlan['id']) ?><div class="gp-fields"><label>Giai đoạn vừa quan sát<select class="form-select" name="stage"><?php foreach(gp_stages() as $k=>$v): ?><option value="<?= e($k) ?>" <?= $k===$currentStage?'selected':'' ?>><?= e($v) ?></option><?php endforeach; ?></select></label><label>Ngày bắt đầu giai đoạn<input type="date" class="form-control" name="observed_date" min="<?= e($phase==='soil_prep'?gp_day($currentPlan['sow_date'],-14):$currentPlan['sow_date']) ?>" max="<?= e($phase==='soil_prep'?min($today,gp_day($currentPlan['sow_date'],-1)):$today) ?>" value="<?= e($gpAdjustment['observed_date']??$today) ?>" required></label></div><p class="gp-muted mt-2" data-shift-preview></p><button class="btn btn-success" data-gp-confirm="Áp dụng lịch dự kiến điều chỉnh?">Xác nhận điều chỉnh</button></form><?= gp_form('reset_schedule',$currentPlan['id'],$phase) ?><button class="btn btn-sm btn-outline-secondary mt-2">Khôi phục lịch gốc</button></form></div></details><?php endif; ?>
             <?php endif; ?>
           </div>
           <h3 class="garden-phase-subtitle">Công việc theo ngày</h3>
       <ol class="garden-timeline<?= $isHistoryView ? ' garden-timeline--history' : '' ?>">
         <?php foreach ($phaseInfo['tasks'] as $item): $adjustedDay=gp_task_day($item,$phaseStarts,$gpAdjustment,$completedTasks,$gpSnapshots); $date = new DateTimeImmutable(gp_day($currentPlan['sow_date'],$adjustedDay));
             $done = in_array($item['key'], $completedTasks, true); ?>
-          <li class="<?= $done ? 'is-done' : '' ?>"><div class="garden-task-date"><?= e($date->format('d/m/Y')) ?><small>Ngày thứ <?= $adjustedDay ?><?= $adjustedDay!==(int)$item['day']?' · Gốc: ngày '.(int)$item['day']:'' ?></small></div><div class="garden-task-copy"><h3><?= e($item['title']) ?></h3><p><?= e($item['note']) ?></p><?php if ($item['key'] === 'first-harvest' && $currentPlan['source_url']): ?><p class="source-links"><a href="<?= e($currentPlan['source_url']) ?>" target="_blank" rel="noopener noreferrer">Nguồn tham khảo</a><?php if ($currentPlan['secondary_source_url']): ?><a href="<?= e($currentPlan['secondary_source_url']) ?>" target="_blank" rel="noopener noreferrer">Nguồn bổ sung</a><?php endif; ?></p><?php endif; ?></div><?php if (!$isHistoryView): ?><form method="post" class="garden-task-toggle"><?= csrf_field() ?><input type="hidden" name="action" value="toggle_task"><input type="hidden" name="phase" value="<?= e($phase) ?>"><input type="hidden" name="plan_id" value="<?= (int)$currentPlan['id'] ?>"><input type="hidden" name="task_key" value="<?= e($item['key']) ?>"><input type="hidden" name="completed" value="<?= $done ? '0' : '1' ?>"><button class="task-state" aria-label="<?= $done ? 'Bỏ đánh dấu' : 'Đánh dấu hoàn thành' ?>: <?= e($item['title']) ?>" title="<?= $done ? 'Bỏ đánh dấu' : 'Đánh dấu hoàn thành' ?>"><?= $done ? '✓' : '○' ?></button></form><?php else: ?><span class="garden-task-record" aria-label="<?= $done ? 'Đã hoàn thành' : 'Chưa ghi nhận' ?>" title="<?= $done ? 'Đã hoàn thành' : 'Chưa ghi nhận' ?>"><?= $done ? '✓' : '—' ?></span><?php endif; ?></li>
+          <li class="<?= $done ? 'is-done' : '' ?>"><div class="garden-task-date"><?= e($date->format('d/m/Y')) ?><small><?= $adjustedDay < 0 ? 'Trước ngày gieo ' . abs($adjustedDay) . ' ngày' : 'Ngày thứ ' . $adjustedDay ?><?= $adjustedDay!==(int)$item['day']?' · Gốc: '.((int)$item['day']<0?'trước ngày gieo '.abs((int)$item['day']).' ngày':'ngày thứ '.(int)$item['day']):'' ?></small></div><div class="garden-task-copy"><h3><?= e($item['title']) ?></h3><p><?= e($item['note']) ?></p><?php if ($item['key'] === 'first-harvest' && $currentPlan['source_url']): ?><p class="source-links"><a href="<?= e($currentPlan['source_url']) ?>" target="_blank" rel="noopener noreferrer">Nguồn tham khảo</a><?php if ($currentPlan['secondary_source_url']): ?><a href="<?= e($currentPlan['secondary_source_url']) ?>" target="_blank" rel="noopener noreferrer">Nguồn bổ sung</a><?php endif; ?></p><?php endif; ?></div><?php if (!$isHistoryView): ?><form method="post" class="garden-task-toggle"><?= csrf_field() ?><input type="hidden" name="action" value="toggle_task"><input type="hidden" name="phase" value="<?= e($phase) ?>"><input type="hidden" name="plan_id" value="<?= (int)$currentPlan['id'] ?>"><input type="hidden" name="task_key" value="<?= e($item['key']) ?>"><input type="hidden" name="completed" value="<?= $done ? '0' : '1' ?>"><button class="task-state" aria-label="<?= $done ? 'Bỏ đánh dấu' : 'Đánh dấu hoàn thành' ?>: <?= e($item['title']) ?>" title="<?= $done ? 'Bỏ đánh dấu' : 'Đánh dấu hoàn thành' ?>"><?= $done ? '✓' : '○' ?></button></form><?php else: ?><span class="garden-task-record" aria-label="<?= $done ? 'Đã hoàn thành' : 'Chưa ghi nhận' ?>" title="<?= $done ? 'Đã hoàn thành' : 'Chưa ghi nhận' ?>"><?= $done ? '✓' : '—' ?></span><?php endif; ?></li>
         <?php endforeach; ?>
       </ol>
 
@@ -549,7 +558,7 @@ require __DIR__ . '/../includes/header.php';
               <?php endif; ?>
       <div class="observation-list">
         <?php if (!$phaseInfo['observations']): ?><p class="empty-state">Chưa có ghi nhận ở giai đoạn này.</p><?php endif; ?>
-        <?php foreach ($phaseInfo['observations'] as $ob): ?><article class="observation-item"><div><strong><?= e($ob['pest_name'] ?: 'Dấu hiệu chưa xác định') ?></strong><span class="severity-pill severity-pill--<?= e($ob['severity']) ?>"><?= ['low' => 'Nhẹ','medium' => 'Vừa','high' => 'Nặng'][$ob['severity']] ?></span></div><p><?= e($ob['observation']) ?></p><small><?= e(fmt_date($ob['observed_at'])) ?> · Ngày thứ <?= garden_days_since($currentPlan['sow_date'], $ob['observed_at']) ?><?= $ob['resolved_at'] ? ' · Đã đánh dấu xử lý' : ' · Đang theo dõi' ?></small><?php if (!$isHistoryView && !$ob['resolved_at']): ?><form method="post" class="mt-2"><?= csrf_field() ?><input type="hidden" name="action" value="resolve_observation"><input type="hidden" name="phase" value="<?= e($phase) ?>"><input type="hidden" name="observation_id" value="<?= (int)$ob['id'] ?>"><input type="hidden" name="plan_id" value="<?= (int)$currentPlan['id'] ?>"><button class="btn btn-sm btn-outline-success">Đánh dấu đã xử lý</button></form><?php endif; ?><?php if(gp_ready()): $fu=q('SELECT * FROM garden_followups WHERE observation_id=?',[$ob['id']])->fetch(); ?><div class="gp-followup"><small>Kiểm tra lại: <?= e(fmt_date($fu['due_date']??gp_day($ob['observed_at'],3))) ?> · <?= e(['pending'=>'Chưa đánh giá','improved'=>'Cải thiện','same'=>'Chưa thay đổi','worse'=>'Nặng hơn'][$fu['outcome']??'pending']) ?></small><?php if(!$isHistoryView&&!$ob['resolved_at']): ?><?= gp_form('followup',$currentPlan['id'],$phase) ?><?= gp_hidden('target_id',$ob['id']) ?><div class="gp-fields"><label>Lịch kiểm tra<input type="date" name="due_date" class="form-control" value="<?= e($fu['due_date']??gp_day($ob['observed_at'],3)) ?>" min="<?= e($ob['observed_at']) ?>" required></label><label>Kết quả<select name="outcome" class="form-select"><?php foreach(['pending'=>'Chưa đánh giá','improved'=>'Cải thiện','same'=>'Chưa thay đổi','worse'=>'Nặng hơn'] as $k=>$v): ?><option value="<?= e($k) ?>" <?= ($fu['outcome']??'pending')===$k?'selected':'' ?>><?= e($v) ?></option><?php endforeach; ?></select></label></div><button class="btn btn-sm btn-outline-success mt-2">Cập nhật theo dõi</button></form><?php endif; ?><a class="gp-link-row" href="<?= e(url('public/community_new.php?observation='.$ob['id'])) ?>">Hỏi cộng đồng (xem trước nội dung chia sẻ) →</a></div><?php endif; ?></article><?php endforeach; ?>
+        <?php foreach ($phaseInfo['observations'] as $ob): $observationDay=garden_days_since($currentPlan['sow_date'],$ob['observed_at']); ?><article class="observation-item"><div><strong><?= e($ob['pest_name'] ?: 'Dấu hiệu chưa xác định') ?></strong><span class="severity-pill severity-pill--<?= e($ob['severity']) ?>"><?= ['low' => 'Nhẹ','medium' => 'Vừa','high' => 'Nặng'][$ob['severity']] ?></span></div><p><?= e($ob['observation']) ?></p><small><?= e(fmt_date($ob['observed_at'])) ?> · <?= $observationDay < 0 ? 'Trước ngày gieo ' . abs($observationDay) . ' ngày' : 'Ngày thứ ' . $observationDay ?><?= $ob['resolved_at'] ? ' · Đã đánh dấu xử lý' : ' · Đang theo dõi' ?></small><?php if (!$isHistoryView && !$ob['resolved_at']): ?><form method="post" class="mt-2"><?= csrf_field() ?><input type="hidden" name="action" value="resolve_observation"><input type="hidden" name="phase" value="<?= e($phase) ?>"><input type="hidden" name="observation_id" value="<?= (int)$ob['id'] ?>"><input type="hidden" name="plan_id" value="<?= (int)$currentPlan['id'] ?>"><button class="btn btn-sm btn-outline-success">Đánh dấu đã xử lý</button></form><?php endif; ?><?php if(gp_ready()): $fu=q('SELECT * FROM garden_followups WHERE observation_id=?',[$ob['id']])->fetch(); ?><div class="gp-followup"><small>Kiểm tra lại: <?= e(fmt_date($fu['due_date']??gp_day($ob['observed_at'],3))) ?> · <?= e(['pending'=>'Chưa đánh giá','improved'=>'Cải thiện','same'=>'Chưa thay đổi','worse'=>'Nặng hơn'][$fu['outcome']??'pending']) ?></small><?php if(!$isHistoryView&&!$ob['resolved_at']): ?><?= gp_form('followup',$currentPlan['id'],$phase) ?><?= gp_hidden('target_id',$ob['id']) ?><div class="gp-fields"><label>Lịch kiểm tra<input type="date" name="due_date" class="form-control" value="<?= e($fu['due_date']??gp_day($ob['observed_at'],3)) ?>" min="<?= e($ob['observed_at']) ?>" required></label><label>Kết quả<select name="outcome" class="form-select"><?php foreach(['pending'=>'Chưa đánh giá','improved'=>'Cải thiện','same'=>'Chưa thay đổi','worse'=>'Nặng hơn'] as $k=>$v): ?><option value="<?= e($k) ?>" <?= ($fu['outcome']??'pending')===$k?'selected':'' ?>><?= e($v) ?></option><?php endforeach; ?></select></label></div><button class="btn btn-sm btn-outline-success mt-2">Cập nhật theo dõi</button></form><?php endif; ?><a class="gp-link-row" href="<?= e(url('public/community_new.php?observation='.$ob['id'])) ?>">Hỏi cộng đồng (xem trước nội dung chia sẻ) →</a></div><?php endif; ?></article><?php endforeach; ?>
       </div>
               </div>
             </div></details>
@@ -581,7 +590,7 @@ require __DIR__ . '/../includes/header.php';
     (function () {
       function openPhase() {
         var id = window.location.hash.slice(1);
-        if (!/^phase-(nursery|vegetative|flowering|fruiting|harvest)$/.test(id)) return;
+        if (!/^phase-(soil_prep|nursery|vegetative|flowering|fruiting|harvest)$/.test(id)) return;
         var phase = document.getElementById(id);
         if (phase) phase.open = true;
       }
