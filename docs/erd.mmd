@@ -1,0 +1,42 @@
+erDiagram
+    roles ||--o{ users : "co"
+    users ||--o{ posts : "viet"
+    users ||--o{ images : "tai len"
+    categories ||--o{ posts : "chua"
+    growth_stages ||--o{ posts : "thuoc"
+    posts ||--o{ images : "co"
+    pests ||--o{ images : "co"
+    pests ||--o{ pest_symptoms : "co"
+    symptoms ||--o{ pest_symptoms : "thuoc"
+    symptoms ||--o{ symptom_body_parts : "co"
+    users ||--o{ garden_plans : "theo doi"
+    tomato_varieties ||--o{ garden_plans : "duoc chon"
+    garden_plans ||--o{ garden_plan_tasks : "ghi tien do"
+    garden_plans ||--o{ garden_observations : "ghi nhan"
+    users ||--o{ garden_observations : "tao"
+    pests ||--o{ garden_observations : "tham chieu"
+    users ||--o{ forum_threads : "tao chu de"
+    users ||--o{ forum_replies : "tra loi"
+    forum_categories ||--o{ forum_threads : "phan loai"
+    forum_threads ||--o{ forum_replies : "co trao doi"
+    posts ||--o{ post_comments : "duoc binh luan"
+    users ||--o{ post_comments : "viet binh luan"
+    users ||--o{ post_comments : "duyet binh luan"
+    roles { int id PK  string name }
+    users { int id PK  int role_id FK  string username  string password_hash  string full_name  string email  string avatar_path  text bio  bool is_active }
+    categories { int id PK  string name  string slug  int sort_order }
+    growth_stages { int id PK  string name  string slug  int sort_order }
+    posts { int id PK  int category_id FK  int growth_stage_id FK  int author_id FK  string title  string slug  text content  string status }
+    pests { int id PK  string name  string slug  string type  text description  text cause  text prevention  text treatment }
+    symptoms { int id PK  string name  string body_part }
+    symptom_body_parts { int symptom_id PK, FK  string body_part PK }
+    pest_symptoms { int pest_id PK  int symptom_id PK }
+    images { int id PK  string file_path  int post_id FK  int pest_id FK  int uploaded_by FK }
+    tomato_varieties { int id PK  string code  string name  string group_label  int harvest_min_days_after_transplant  int harvest_max_days_after_transplant }
+    garden_plans { int id PK  int user_id FK  int variety_id FK  string title  date sow_date  string stage_override  string status  date first_harvest_date  decimal yield_kg }
+    garden_plan_tasks { int plan_id PK, FK  string task_key PK  datetime completed_at }
+    garden_observations { int id PK  int plan_id FK  int user_id FK  int pest_id FK  string severity  text observation  date observed_at  date resolved_at }
+    forum_categories { int id PK  string slug  string name  string description  int sort_order }
+    forum_threads { bigint id PK  int category_id FK  int user_id FK  string title  text body  int view_count  bool is_pinned  datetime created_at  datetime last_reply_at }
+    forum_replies { bigint id PK  bigint thread_id FK  int user_id FK  text body  datetime created_at }
+    post_comments { int id PK  int post_id FK  int user_id FK  int reviewed_by FK  text body  string status  datetime created_at }

@@ -1,0 +1,7 @@
+uploads/*
+!uploads/.gitkeep
+!uploads/.htaccess
+.sessions/
+*.log
+.DS_Store
+Thumbs.db
