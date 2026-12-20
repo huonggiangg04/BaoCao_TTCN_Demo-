@@ -24,11 +24,10 @@
        12e. Chẩn đoán – sơ đồ cây, chọn bộ phận: bản mở rộng, bị 12g ghi đè
        12f. Bản rút gọn của 12d – KHÔNG DÙNG
        12g. Trang chẩn đoán sâu bệnh – bản đang dùng (public/pests.php, assets/js/diagnosis.js)
-       12h. Diễn đàn – bản rút gọn (public/community*.php)
-       12i. Bình luận bài viết – bản rút gọn (public/post.php, public/community_thread.php)
-       12j. Màn hình ≤ 991px – diễn đàn + lịch canh tác
-       12k. Diễn đàn, hồ sơ, soạn bài – BẢN TRÙNG của 12h, nằm sau nên ghi đè 12h
-       12l. Bình luận bài viết – BẢN TRÙNG của 12i
+       12h. Diễn đàn – quy tắc bổ sung, phần chính ở 12k (public/community*.php)
+       12i. Bình luận bài viết – quy tắc bổ sung, phần chính ở 12l (public/post.php, public/community_thread.php)
+       12k. Diễn đàn, hồ sơ, soạn bài – bộ quy tắc chính
+       12l. Bình luận bài viết – bộ quy tắc chính
        12m. Màn hình ≤ 991 / 767 / 575px – nhiều trang (diễn đàn, lịch, tài khoản, chẩn đoán)
        12n. Lịch canh tác theo giai đoạn (public/calendar.php, includes/garden_phase_extra.php)
    ==================================================================== */
@@ -1868,12 +1867,6 @@ a {
    ========================================== */
 /* Quản trị */
 /* Bản cũ: nhiều quy tắc ở đây bị khối "Admin workspace" bên dưới ghi đè (nền, màu thanh điều hướng, thẻ số liệu) */
-.admin-body {
-  background: #f4f6f8;
-}
-.admin-nav {
-  background: #2c3e50;
-}
 .admin-nav .nav-link.active {
   font-weight: 700;
   color: #fff;
@@ -4207,211 +4200,49 @@ a {
   .diagnosis-plant-panel .plant-part-controls { grid-column: 2; grid-row: 2; width: 100%; margin: 0; }
 }
 /* ==========================================
-   12h. DIỄN ĐÀN – bản rút gọn | Dùng cho: public/community.php, public/community_thread.php, public/community_new.php, public/community_profile.php
-   ⚠ Mục 12k bên dưới lặp lại hầu hết quy tắc này và ghi đè (ví dụ .forum-thread-row thêm cột 6rem cũ).
+   12h. DIỄN ĐÀN – quy tắc bổ sung | Dùng cho: public/community.php, public/community_thread.php
+   Chỉ còn các quy tắc không có ở 12k: ảnh đại diện chủ đề, nhãn số trả lời/lượt xem, ảnh trong bài và trả lời, ô đính kèm ảnh. Phần chính nằm ở 12k.
    ========================================== */
 /* Trang danh sách chủ đề (community.php): tiêu đề + số liệu */
-.forum-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin: .4rem 0 1rem; }
-.forum-heading h1 { margin: .25rem 0; color: #183e31; font-size: clamp(1.7rem,3vw,2.25rem); font-weight: 780; letter-spacing: -.035em; }
-.forum-heading p { margin: 0; color: #748078; }
-.forum-heading__stats { display: flex; gap: 1rem; color: #768279; font-size: .78rem; }
-.forum-heading__stats span { display: grid; gap: .05rem; text-align: right; }
-.forum-heading__stats strong { color: #244d39; font-size: 1.05rem; }
 /* Thanh tab lọc, ô tìm kiếm và nút tạo chủ đề mới */
-.forum-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .8rem; border-bottom: 1px solid #dfe7dc; }
-.forum-tabs { display: flex; align-items: center; gap: .15rem; }
-.forum-tabs a { padding: .75rem .95rem; border-bottom: 3px solid transparent; color: #596b60; font-size: .9rem; font-weight: 650; text-decoration: none; }
-.forum-tabs a:hover,.forum-tabs a.is-active { border-color: #2c704d; color: #205a3b; }
-.forum-search { display: flex; gap: .4rem; width: min(390px,48%); padding-bottom: .4rem; }
-.forum-search .form-control { min-width: 0; }
-.forum-new-topic-button { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; flex: 0 0 auto; padding: .55rem .8rem; border-radius: .5rem; color: #fff; background: #2d704b; font-size: .8rem; font-weight: 700; text-decoration: none; }
-.forum-new-topic-button:hover { color: #fff; background: #205a3b; }
-.forum-notice { margin-bottom: .9rem; padding: .8rem 1rem; border: 1px solid #dce8d7; border-radius: .55rem; color: #52655a; background: #f4f8f0; font-size: .82rem; }
 /* Bố cục: cột danh mục | danh sách chủ đề | cột nổi bật */
-.forum-layout { display: grid; grid-template-columns: minmax(205px,.72fr) minmax(0,2fr) minmax(220px,.82fr); gap: .85rem; align-items: start; }
-.forum-sidebar { position: sticky; top: 1rem; display: grid; gap: .85rem; align-self: start; }
-.forum-sidebar > .forum-panel,.forum-highlights > .forum-panel { position: sticky; top: 1rem; overflow: visible; }
 /* Khung trắng dùng chung (cả ở community_thread.php, community_profile.php) */
-.forum-panel { min-width: 0; overflow: hidden; border: 1px solid #e0e7de; border-radius: .65rem; background: #fff; }
-.forum-panel__heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .85rem 1rem; border-bottom: 1px solid #e8ede6; background: #fbfcfa; }
-.forum-panel__heading h2,.forum-panel > h2 { margin: 0; color: #2d4e3c; font-size: 1rem; font-weight: 750; }
-.forum-panel__heading a { color: #387653; font-size: .75rem; text-decoration: none; }
 /* Danh sách danh mục */
-.forum-category-list { margin: 0; padding: .35rem 0; list-style: none; }
-.forum-category-list a { display: flex; align-items: center; justify-content: space-between; gap: .7rem; padding: .6rem 1rem; color: #43564a; font-size: .82rem; text-decoration: none; }
-.forum-category-list a:hover,.forum-category-list a.is-active { color: #1d5d39; background: #eff5eb; }
-.forum-category-list small { min-width: 1.6rem; color: #839086; text-align: right; }
 /* Nút xanh trong form trả lời và cột bên (community_thread.php) */
-.forum-reply-form .btn-forest,.forum-detail-aside .btn-forest { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; width: fit-content; margin-top: .4rem; padding: .62rem .85rem; border: 0; border-radius: .5rem; color: #fff; background: var(--forest); font-size: .82rem; font-weight: 700; text-decoration: none; }
 /* Danh sách chủ đề: ảnh đại diện, tiêu đề, danh mục, số trả lời, lượt xem */
-.forum-thread-panel { min-height: 360px; }
-.forum-result-count { color: #859086; font-size: .75rem; }
-.forum-thread-list { min-height: 180px; }
-.forum-thread-row { display: grid; grid-template-columns: 2.5rem minmax(0,1fr) 3.2rem 3.5rem; align-items: center; gap: .65rem; padding: .8rem .9rem; border-bottom: 1px solid #edf0eb; }
-.forum-thread-avatar { display: grid; place-items: center; flex: 0 0 2.3rem; width: 2.3rem; height: 2.3rem; border-radius: 50%; color: #fff; background: #477c56; font-size: .9rem; font-weight: 750; }
 .forum-thread-avatar img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
-.forum-thread-main { min-width: 0; }
-.forum-thread-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; color: #8a958c; font-size: .68rem; }
-.forum-category-tag { color: #3b7650; font-size: .7rem; font-weight: 700; text-decoration: none; }
-.forum-pin { padding: .08rem .35rem; border-radius: .25rem; color: #835d18; background: #fff2d5; font-size: .64rem; }
-.forum-thread-main h3 { margin: .2rem 0; overflow: hidden; font-size: .9rem; font-weight: 700; text-overflow: ellipsis; }
-.forum-thread-main h3 a { color: #274a37; text-decoration: none; }
-.forum-thread-main h3 a:hover { color: #287245; text-decoration: underline; }
-.forum-thread-main p { margin: 0; overflow: hidden; color: #8a958c; font-size: .68rem; text-overflow: ellipsis; white-space: nowrap; }
 /* Liên kết tới hồ sơ cộng đồng (dùng cả ở community_thread.php, post.php) */
-.forum-profile-link { color: inherit; font-weight: 650; text-decoration: none; }
-.forum-profile-link:hover { color: #287245; text-decoration: underline; }
-.forum-profile-avatar { text-decoration: none; }
-.forum-profile-avatar:hover { color: #fff; box-shadow: 0 0 0 3px #dcebd8; }
-.forum-thread-count { display: grid; color: #76847a; text-align: center; }
-.forum-thread-count strong,.forum-thread-views strong { color: #46664f; font-size: .85rem; }
 .forum-thread-count span,.forum-thread-views span { color: #929b94; font-size: .63rem; }
-.forum-thread-views { display: grid; color: #76847a; text-align: center; }
 /* Cột chủ đề nổi bật */
-.forum-highlights { position: sticky; top: 1rem; grid-column: 3; min-width: 0; align-self: start; }
-.forum-highlight-list { margin: 0; padding: .25rem 1rem .55rem 2rem; }
-.forum-highlight-list li { padding: .65rem 0; border-bottom: 1px solid #edf0eb; color: #91a096; }
-.forum-highlight-list li:last-child { border-bottom: 0; }
-.forum-highlight-list a { display: block; color: #355b42; font-size: .78rem; font-weight: 700; line-height: 1.4; text-decoration: none; }
-.forum-highlight-list a:hover { color: #267247; text-decoration: underline; }
-.forum-highlight-list small { display: block; margin-top: .25rem; color: #89958c; font-size: .65rem; line-height: 1.4; }
-.forum-highlights-empty { margin: 0; padding: .9rem 1rem; color: #829087; font-size: .78rem; }
 /* Trạng thái trống + phân trang */
-.forum-empty { display: grid; gap: .25rem; padding: 2rem 1rem; color: #617166; text-align: center; }
-.forum-empty strong { color: #344f3e; }
-.forum-empty span { font-size: .82rem; }
-.forum-layout .pagination { margin: 1rem 0; }
 /* Đường dẫn phân cấp (community_new, community_profile, community_thread) */
-.forum-breadcrumb { display: flex; gap: .5rem; margin: .2rem 0 .9rem; color: #94a097; font-size: .78rem; }
-.forum-breadcrumb a { color: #3b7650; text-decoration: none; }
 /* Trang chi tiết chủ đề (community_thread.php): bài gốc + cột bên */
-.forum-detail-layout { display: grid; grid-template-columns: minmax(0,1fr) 250px; gap: .9rem; align-items: start; }
-.forum-detail-main { display: grid; gap: .9rem; min-width: 0; }
-.forum-post { display: grid; grid-template-columns: 145px minmax(0,1fr); border: 1px solid #e0e7de; border-radius: .65rem; background: #fff; }
-.forum-post__author { display: flex; align-items: center; flex-direction: column; gap: .35rem; padding: 1rem .6rem; border-right: 1px solid #e8ede6; background: #fbfcfa; text-align: center; }
-.forum-post__author strong { color: #385342; font-size: .8rem; overflow-wrap: anywhere; }
-.forum-post__author small { color: #929b94; font-size: .68rem; }
-.forum-post__content { min-width: 0; padding: .9rem 1rem; }
 .forum-thread-inline-image,
 .forum-reply-image { margin: .8rem 0; }
 .forum-thread-inline-image img,
 .forum-reply-image img { display: block; width: min(100%, 760px); max-height: 640px; border: 1px solid #e0e7de; border-radius: .55rem; object-fit: contain; }
-.forum-post__content h1 { margin: .55rem 0 1rem; color: #274a37; font-size: 1.35rem; font-weight: 750; }
-.forum-post__body { min-height: 50px; color: #46564b; font-size: .9rem; line-height: 1.7; overflow-wrap: anywhere; }
-.forum-post__stats { margin-top: 1rem; padding-top: .65rem; border-top: 1px solid #edf0eb; color: #8a958c; font-size: .7rem; }
-.forum-owner-actions { display: flex; justify-content: flex-end; margin-top: -.45rem; }
-.forum-reply-owner-actions { display: flex; justify-content: flex-end; margin-top: -.65rem; padding-right: .7rem; }
-.forum-post__content .forum-thread-meta time { margin-left: auto; }
 /* Danh sách trả lời + form trả lời (có đính kèm ảnh) */
-.forum-replies { display: grid; gap: .5rem; }
-.forum-replies > .forum-panel__heading { border: 1px solid #e0e7de; border-radius: .6rem; background: #fff; }
-.forum-replies > .forum-panel__heading h2 { margin: 0; color: #2d4e3c; font-size: 1rem; }
-.forum-replies > .forum-panel__heading h2 span { color: #8b968e; font-size: .8rem; }
-.forum-reply-post .forum-post__content { padding-top: .8rem; }
-.forum-reply-box,.forum-detail-aside .forum-panel { padding: 1rem; border: 1px solid #e0e7de; border-radius: .65rem; background: #fff; }
-.forum-reply-box h2,.forum-detail-aside h2 { margin: 0 0 .7rem; color: #2d4e3c; font-size: 1rem; font-weight: 750; }
-.forum-reply-form { display: grid; gap: .6rem; }
-.forum-reply-form textarea { resize: vertical; }
 .forum-reply-image-field { display: grid; gap: .35rem; }
 .forum-reply-image-field .form-text { color: #748078; font-size: .75rem; }
-.forum-detail-aside p { color: #748078; font-size: .8rem; line-height: 1.6; }
 /* Trang hồ sơ cộng đồng (community_profile.php) */
-.community-profile-page { display: grid; gap: .9rem; max-width: 980px; margin: .3rem auto 2rem; }
-.community-profile-card { display: flex; align-items: flex-start; gap: 1.2rem; padding: clamp(1rem,3vw,1.6rem); border: 1px solid #e0e7de; border-radius: .75rem; background: #fff; }
-.community-profile-avatar { display: grid; place-items: center; flex: 0 0 6rem; width: 6rem; height: 6rem; overflow: hidden; border-radius: 50%; color: #fff; background: #477c56; font-size: 2rem; font-weight: 750; }
-.community-profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.community-profile-info { min-width: 0; }
-.community-profile-info h1 { margin: .2rem 0; color: #274a37; font-size: clamp(1.5rem,3vw,2rem); font-weight: 780; overflow-wrap: anywhere; }
-.community-profile-username { margin: 0; color: #89958c; font-size: .8rem; }
-.community-profile-bio { margin: .85rem 0; color: #526057; font-size: .88rem; line-height: 1.65; overflow-wrap: anywhere; }
-.community-profile-bio--empty { color: #89958c; font-style: italic; }
-.community-profile-stats { display: flex; flex-wrap: wrap; gap: 1.1rem; color: #768279; font-size: .78rem; }
-.community-profile-stats strong { margin-right: .2rem; color: #315d3d; font-size: .95rem; }
-.community-profile-activity { overflow: hidden; border: 1px solid #e0e7de; border-radius: .65rem; background: #fff; }
-.community-profile-thread-list { margin: 0; padding: 0 1rem; list-style: none; }
-.community-profile-thread-list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 0; border-bottom: 1px solid #edf0eb; }
-.community-profile-thread-list li:last-child { border-bottom: 0; }
-.community-profile-thread-list li > div { display: grid; gap: .2rem; min-width: 0; }
-.community-profile-thread-list a { color: #355b42; font-size: .86rem; font-weight: 700; text-decoration: none; }
-.community-profile-thread-list a:hover { color: #267247; text-decoration: underline; }
-.community-profile-thread-list small,.community-profile-thread-list time { color: #89958c; font-size: .7rem; }
 /* Trang tạo chủ đề mới (community_new.php): form, công cụ chèn ảnh, xem trước */
-.forum-compose-page { max-width: 900px; margin: .25rem auto 2.5rem; }
-.forum-compose-heading { margin: .4rem 0 1.2rem; }
-.forum-compose-heading h1 { margin: .25rem 0; color: #294a36; font-size: clamp(1.6rem,3vw,2rem); font-weight: 750; }
-.forum-compose-heading p { margin: 0; color: #78847b; font-size: .86rem; }
-.forum-compose-form { padding: clamp(1rem,3vw,1.8rem); border: 1px solid #e0e7de; border-radius: .75rem; background: #fff; }
-.forum-compose-field { display: grid; gap: .5rem; margin-bottom: 1.25rem; }
-.forum-compose-field > label,.forum-compose-editor-heading label { margin: 0; color: #56745e; font-size: .87rem; font-weight: 700; }
-.forum-compose-field .form-select,.forum-compose-title { min-height: 3rem; border-color: #dfe7dc; }
-.forum-compose-title { font-size: 1rem; }
-.forum-compose-editor-heading { display: flex; align-items: center; justify-content: space-between; }
-.forum-compose-inline-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
-.forum-compose-inline-tools > span { color: #849087; font-size: .72rem; }
-.forum-compose-preview-image { display: block; max-width: min(100%, 600px); max-height: 400px; margin: .7rem 0; object-fit: contain; }
-.forum-preview-toggle { padding: .35rem .65rem; border: 1px solid #dce7d7; border-radius: .4rem; color: #3c7650; background: #f7faf5; font-size: .76rem; font-weight: 700; }
-.forum-compose-body { min-height: 340px; border-color: #dfe7dc; font-size: .92rem; line-height: 1.65; resize: vertical; }
-.forum-compose-field > small { color: #849087; font-size: .72rem; }
-.forum-compose-preview { min-height: 340px; padding: .9rem 1rem; border: 1px solid #dfe7dc; border-radius: .4rem; color: #46564b; background: #fcfdfb; font-size: .92rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
-.forum-compose-actions { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; padding-top: .5rem; }
-.forum-compose-actions > a { color: #728077; font-size: .84rem; text-decoration: none; }
-.forum-compose-actions .btn-forest { display: inline-flex; align-items: center; gap: .45rem; padding: .75rem 1rem; border: 0; border-radius: .55rem; color: #fff; background: var(--forest); font-weight: 700; }
 /* ==========================================
-   12i. BÌNH LUẬN BÀI VIẾT – bản rút gọn | Dùng cho: public/post.php, public/community_thread.php
-   ⚠ comment-pending-label, comment-rejected-label, is-pending: không trang nào dùng (kiểm tra 21/12/2026).
+   12i. BÌNH LUẬN BÀI VIẾT – quy tắc bổ sung | Dùng cho: public/post.php, public/community_thread.php
+   Chỉ còn ảnh đại diện bình luận và liên kết tên người bình luận. Phần chính nằm ở 12l.
    ========================================== */
 /* Khung bình luận dưới bài viết */
-.post-comments { margin-top: 2rem; padding: 1.2rem; border: 1px solid var(--line); border-radius: .85rem; background: #fff; }
-.post-comments__heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
-.post-comments__heading h2 { display: flex; align-items: center; gap: .5rem; margin: .25rem 0 0; font-size: 1.2rem; font-weight: 750; }
-.post-comments__heading h2 span { display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.6rem; padding: 0 .35rem; border-radius: 99px; color: var(--forest); background: #eef3e9; font-size: .75rem; }
 /* Form gửi bình luận / lời mời đăng nhập để bình luận */
-.post-comment-form,.post-comment-login { padding: 1rem; border-radius: .7rem; background: #f7f9f5; }
-.post-comment-form .form-label { font-size: .83rem; font-weight: 700; }
-.post-comment-form .form-control { border-color: #dce4da; }
-.post-comment-form__footer { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin-top: .7rem; }
-.post-comment-form__footer small { color: #7a867e; font-size: .74rem; }
-.post-comment-form .btn-forest,.post-comment-login .btn-forest { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .6rem .9rem; border: 0; border-radius: .5rem; color: #fff; background: var(--forest); font-weight: 700; text-decoration: none; }
-.post-comment-login p { margin: 0 0 .6rem; color: #66736a; font-size: .85rem; }
 /* Danh sách bình luận: ảnh đại diện, tên, thời gian, nội dung */
-.post-comment-list { margin-top: 1rem; }
-.post-comment { padding: .9rem 0; border-bottom: 1px solid #e9eee7; }
-.post-comment:last-child { border-bottom: 0; }
-.post-comment.is-pending { padding: .85rem; border: 1px dashed #d7c58b; border-radius: .65rem; background: #fffaf0; }
-.post-comment__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; color: #768178; font-size: .75rem; }
-.post-comment__meta strong { color: var(--ink); font-size: .82rem; }
 .post-comment__avatar { display: grid; place-items: center; flex: 0 0 2.35rem; width: 2.35rem; height: 2.35rem; overflow: hidden; border-radius: 50%; color: #fff; background: #477c56; font-size: .9rem; font-weight: 750; text-decoration: none; }
 .post-comment__avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .post-comment__avatar:hover { color: #fff; box-shadow: 0 0 0 3px #dcebd8; }
 .post-comment__meta strong a { color: var(--ink); }
-.post-comment__meta time { margin-left: auto; }
-.post-comment > p { margin: .45rem 0 0; color: #526057; font-size: .88rem; line-height: 1.6; }
-.comment-pending-label { padding: .16rem .45rem; border-radius: 99px; color: #805d0d; background: #fff1d4; font-size: .67rem; font-weight: 700; }
-.comment-rejected-label { color: #8d4a43; background: #f8e9e5; }
 
 /* ==========================================
-   12j. MÀN HÌNH ≤ 991px – diễn đàn + lịch canh tác | Dùng cho: public/community.php, public/calendar.php
+   12k. DIỄN ĐÀN, HỒ SƠ, SOẠN BÀI – BỘ QUY TẮC CHÍNH | Dùng cho: public/community.php, public/community_thread.php, public/community_new.php, public/community_profile.php
+   Vài quy tắc bổ sung (ảnh trong bài và trả lời, ảnh đại diện chủ đề) nằm ở 12h phía trên.
    ========================================== */
-@media (max-width: 991.98px) {
-  .forum-layout { grid-template-columns: minmax(205px,.72fr) minmax(0,2fr); }
-  .forum-highlights { position: static; grid-column: 2; }
-  .forum-highlights > .forum-panel { position: static; }
-  .forum-thread-row { grid-template-columns: 2.5rem minmax(0,1fr) 3.2rem 3.5rem; }
-  .variety-cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .garden-preview-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .garden-profile .card-body { grid-template-columns: 1fr; }
-  .garden-profile__form { grid-template-columns: 1fr 1fr; }
-  .garden-content-grid { grid-template-columns: 1fr; }
-  .garden-smart-panel { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .garden-new-plan-form { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .garden-new-plan-actions { grid-column: 1 / -1; justify-self: end; }
-}
-
-/* ==========================================
-   12k. DIỄN ĐÀN, HỒ SƠ, SOẠN BÀI – BẢN TRÙNG CỦA 12h | Dùng cho: public/community.php, public/community_thread.php, public/community_new.php, public/community_profile.php
-   ⚠ Nằm sau 12h nên ghi đè 12h. Thiếu vài quy tắc mới của 12h (ảnh trong trả lời, ảnh đại diện bình luận).
-   ========================================== */
-/* Trang danh sách chủ đề (community.php): tiêu đề + số liệu (bản trùng) */
+/* Trang danh sách chủ đề (community.php): tiêu đề + số liệu */
 .forum-heading {
     display: flex;
     align-items: end;
@@ -4451,7 +4282,7 @@ a {
     font-size: 1.05rem;
 }
 
-/* Thanh tab lọc, ô tìm kiếm và nút tạo chủ đề mới (bản trùng) */
+/* Thanh tab lọc, ô tìm kiếm và nút tạo chủ đề mới */
 .forum-toolbar {
     display: flex;
     align-items: center;
@@ -4523,7 +4354,7 @@ a {
     font-size: .82rem;
 }
 
-/* Bố cục: cột danh mục | danh sách chủ đề | cột nổi bật (bản trùng) */
+/* Bố cục: cột danh mục | danh sách chủ đề | cột nổi bật */
 .forum-layout {
     display: grid;
     grid-template-columns: minmax(205px, .72fr) minmax(0, 2fr) minmax(220px, .82fr);
@@ -4546,7 +4377,7 @@ a {
     overflow: visible;
 }
 
-/* Khung trắng dùng chung (bản trùng) */
+/* Khung trắng dùng chung */
 .forum-panel {
     min-width: 0;
     overflow: hidden;
@@ -4579,7 +4410,7 @@ a {
     text-decoration: none;
 }
 
-/* Danh sách danh mục (bản trùng) */
+/* Danh sách danh mục */
 .forum-category-list {
     margin: 0;
     padding: .35rem 0;
@@ -4627,7 +4458,7 @@ a {
     text-decoration: none;
 }
 
-/* Danh sách chủ đề (bản trùng) */
+/* Danh sách chủ đề */
 .forum-thread-panel {
     min-height: 360px;
 }
@@ -4719,7 +4550,7 @@ a {
     white-space: nowrap;
 }
 
-/* Liên kết tới hồ sơ cộng đồng (bản trùng) */
+/* Liên kết tới hồ sơ cộng đồng */
 .forum-profile-link {
     color: inherit;
     font-weight: 650;
@@ -4780,7 +4611,7 @@ a {
     white-space: nowrap;
 }
 
-/* Cột chủ đề nổi bật (bản trùng) */
+/* Cột chủ đề nổi bật */
 .forum-highlights {
     position: sticky;
     top: 1rem;
@@ -4833,7 +4664,7 @@ a {
     font-size: .78rem;
 }
 
-/* Trạng thái trống + phân trang (bản trùng) */
+/* Trạng thái trống + phân trang */
 .forum-empty {
     display: grid;
     gap: .25rem;
@@ -4854,7 +4685,7 @@ a {
     margin: 1rem 0;
 }
 
-/* Đường dẫn phân cấp (bản trùng) */
+/* Đường dẫn phân cấp */
 .forum-breadcrumb {
     display: flex;
     gap: .5rem;
@@ -4868,7 +4699,7 @@ a {
     text-decoration: none;
 }
 
-/* Trang chi tiết chủ đề (community_thread.php) (bản trùng) */
+/* Trang chi tiết chủ đề (community_thread.php) */
 .forum-detail-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 250px;
@@ -4970,7 +4801,7 @@ a {
     margin-left: auto;
 }
 
-/* Danh sách trả lời + form trả lời (bản trùng) */
+/* Danh sách trả lời + form trả lời */
 .forum-replies {
     display: grid;
     gap: .5rem;
@@ -5028,7 +4859,7 @@ a {
     line-height: 1.6;
 }
 
-/* Trang hồ sơ cộng đồng (community_profile.php) (bản trùng) */
+/* Trang hồ sơ cộng đồng (community_profile.php) */
 .community-profile-page {
     display: grid;
     gap: .9rem;
@@ -5161,7 +4992,7 @@ a {
     font-size: .7rem;
 }
 
-/* Trang tạo chủ đề mới (community_new.php) (bản trùng) */
+/* Trang tạo chủ đề mới (community_new.php) */
 .forum-compose-page {
     max-width: 900px;
     margin: .25rem auto 2.5rem;
@@ -5304,9 +5135,11 @@ a {
 }
 
 /* ==========================================
-   12l. BÌNH LUẬN BÀI VIẾT – BẢN TRÙNG CỦA 12i | Dùng cho: public/post.php, public/community_thread.php
+   12l. BÌNH LUẬN BÀI VIẾT – BỘ QUY TẮC CHÍNH | Dùng cho: public/post.php, public/community_thread.php
+   Ảnh đại diện bình luận nằm ở 12i phía trên.
+   ⚠ comment-pending-label, comment-rejected-label, is-pending: không trang nào dùng (kiểm tra 21/12/2026).
    ========================================== */
-/* Khung bình luận dưới bài viết (bản trùng) */
+/* Khung bình luận dưới bài viết */
 .post-comments {
     margin-top: 2rem;
     padding: 1.2rem;
@@ -5343,7 +5176,7 @@ a {
     font-size: .75rem;
 }
 
-/* Form gửi bình luận / lời mời đăng nhập (bản trùng) */
+/* Form gửi bình luận / lời mời đăng nhập */
 .post-comment-form,
 .post-comment-login {
     padding: 1rem;
@@ -5394,7 +5227,7 @@ a {
     font-size: .85rem;
 }
 
-/* Danh sách bình luận (bản trùng) */
+/* Danh sách bình luận */
 .post-comment-list {
     margin-top: 1rem;
 }
